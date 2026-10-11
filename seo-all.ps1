@@ -237,6 +237,7 @@ foreach ($f in $files) {
     $t = [regex]::Replace($t, '(?i)<link\s+rel="apple-touch-icon"[^>]*>\s*', '')
     $t = [regex]::Replace($t, '(?i)<meta\s+property="og:[^"]*"[^>]*>\s*', '')
     $t = [regex]::Replace($t, '(?i)<meta\s+name="twitter:[^"]*"[^>]*>\s*', '')
+    $t = [regex]::Replace($t, '(?s)<!--' + $MARK + '-->\s*<script type="application/ld\+json">.*?</script>\s*', '')
     $t = [regex]::Replace($t, '(?s)<script type="application/ld\+json"><!--' + $MARK + '-->.*?</script>\s*', '')
 
     # dead domain (meta tags only) -> live CNAME domain
@@ -297,7 +298,7 @@ foreach ($f in $files) {
             '{"@type":"ListItem","position":2,"name":"' + (JsonS $pageNamePlain) + '","item":"' + (JsonS $url) + '"}]}')
         $json = '[' + $pageJson + ',' + $bcJson + ']'
     }
-    $ld = "<script type=`"application/ld+json`"><!--$MARK-->`n$json`n</script>"
+    $ld = "<!--$MARK--><script type=`"application/ld+json`">`n$json`n</script>"
     $t = $t.Replace('</head>', "$ld`n</head>")
     $stats.Jsonld++
 
