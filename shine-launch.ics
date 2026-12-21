@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Shine Catholic Media Ministry//New Year Launch//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:launch-20270101@shine-ministry.com
+DTSTAMP:20261221T140000Z
+DTSTART:20270101T000000
+DTEND:20270101T001500
+SUMMARY:Shine Ministry website launch
+DESCRIPTION:Visit our renovated website at midnight in your local time.
+URL:https://beta.www.shine-ministry.com/
+BEGIN:VALARM
+TRIGGER:-PT10M
+ACTION:DISPLAY
+DESCRIPTION:Shine Ministry opens in ten minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR
