@@ -44,4 +44,3 @@ if('IntersectionObserver' in window){
  const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('arrive');io.unobserve(e.target)}}));
  document.querySelectorAll('.card,.letter,.reading section').forEach(el=>io.observe(el));
 }
-if($('#today'))$('#today').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
