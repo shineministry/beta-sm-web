@@ -22,7 +22,7 @@
   document.title=title;
   panel.remove();
   root.classList.remove('waiting');
-  for(const src of ['/ministry.js','/visitor.js?v=3']){
+  for(const src of ['/ministry.js','/visitor.js?v=4']){
    const s=document.createElement('script');s.async=false;s.src=src;document.head.append(s);
   }
   if(location.hash){
