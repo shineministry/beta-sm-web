@@ -5,7 +5,9 @@
  const ownerKey='shine.preview.2027';
  const fingerprint='167c4028e080ded3ededd772baa837ddd7a002e0e721321c8c17434887b19f53';
  const title=document.title;
- const incoming=location.hash.match(/^#preview=([a-f0-9]{64})$/);
+ // Let the owner check the public countdown without changing the saved preview.
+ const publicView=new URLSearchParams(location.search).get('view')==='public';
+ const incoming=!publicView&&location.hash.match(/^#preview=([a-f0-9]{64})$/);
  if(incoming)history.replaceState(history.state,'',location.pathname+location.search);
  const read=()=>{try{return localStorage.getItem(ownerKey)}catch{return null}};
  const clear=()=>{try{localStorage.removeItem(ownerKey)}catch{}};
@@ -53,7 +55,7 @@
  }
  async function start(){
   if(Date.now()>=expires()){clear();openSite();return}
-  const saved=read();
+  const saved=publicView?null:read();
   if(incoming&&await isPreview(incoming[1])){
    try{localStorage.setItem(ownerKey,incoming[1])}catch{}
    owner=true;
@@ -75,6 +77,7 @@
  window.addEventListener('storage',async event=>{
   if(event.key!==ownerKey&&event.key!==null)return;
   if(Date.now()>=expires()){clear();openSite();return}
+  if(publicView)return;
   if(await isPreview(read())){owner=true;openSite()}
   else if(owner)location.reload();
  });
