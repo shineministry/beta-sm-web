@@ -438,7 +438,7 @@ one('#copyPage').onclick=async()=>{
  try{await navigator.clipboard.writeText(url);tell('Page link copied.')}
  catch{window.prompt('Copy this link',url)}
 };
-for(const [id,src] of [['#encounter','/encounter.js'],['#readingDate','/readings.js?v=2']]){
+for(const [id,src] of [['#encounter','/encounter.js'],['#readingDate','/readings.js?v=14']]){
  if(one(id)){const script=document.createElement('script');script.src=src;document.head.append(script)}
 }
 if(one('#mystery')){
