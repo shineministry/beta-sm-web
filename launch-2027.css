@@ -68,7 +68,7 @@
   animation:shine-emerge .65s ease-out both;
  }
  .shine-welcome .welcome-seal img {
-  position:absolute;display:block;width:68%;height:68%;left:16%;top:15.5%;
+  position:absolute;display:block;width:68%;height:68%;left:16.3%;top:8.5%; /* Centre the figure within the triangular artwork. */
   object-fit:contain;object-position:center;
  }
  .shine-welcome small {

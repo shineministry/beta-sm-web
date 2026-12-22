@@ -75,3 +75,8 @@
  .mass-band #readStatus{font-size:.93rem}
  #celebration{font-size:1.1rem}
 }
+
+.mass-page #passages .psalm .response{color:var(--wine);font-weight:bold;margin:1em 0;break-before:avoid;break-inside:avoid}
+.mass-page #passages .psalm .response:first-of-type{break-after:avoid}
+.mass-page #passages .psalm .response span{display:inline-block;width:1.3em;text-indent:0}
+.mass-page #passages .psalm .response-label{display:block;font:500 .8rem/1.5 system-ui;color:var(--wine);break-after:avoid}
