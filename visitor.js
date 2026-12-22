@@ -32,8 +32,46 @@ one('#resetAccess').onclick=()=>{applyReading(null);saveReading()};
 const notice=one('#notice'), privacy=one('#privacy');
 const valid=s=>typeof s?.media==='boolean'&&typeof s?.fonts==='boolean';
 let choice=null, panelFromBanner=false;
+// Set the GA4 web measurement ID here only after approval. Empty means no Google tag.
+const measurementId='';
+const stats=one('#allowStats');
+const configured=/^G-[A-Z0-9]{6,16}$/.test(measurementId)&&!!stats;
+let loaded=false,enabled=false;
+if(configured){
+ stats.disabled=false;
+ one('#statsNote').textContent='Allow Google to measure page visits using cookies. Advertising features are off.';
+}
+function analytics(allowed){
+ if(!configured||enabled===allowed)return;
+ enabled=allowed;
+ window['ga-disable-'+measurementId]=!allowed;
+ if(!allowed){
+  for(const name of ['_ga','_ga_'+measurementId.slice(2)]){
+   document.cookie=name+'=; Max-Age=0; Path=/; SameSite=Lax; Secure';
+  }
+  return;
+ }
+ if(loaded)return;
+ loaded=true;
+ window.dataLayer=window.dataLayer||[];
+ function tag(){window.dataLayer.push(arguments)}
+ tag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+ tag('js',new Date());
+ tag('config',measurementId,{
+  page_location:one('link[rel="canonical"]')?.href||location.origin+'/404',
+  page_referrer:'',allow_google_signals:false,allow_ad_personalization_signals:false,
+  cookie_domain:'none',cookie_flags:'SameSite=Lax;Secure'
+ });
+ const script=document.createElement('script');
+ script.async=true;
+ script.referrerPolicy='no-referrer';
+ script.src='https://www.googletagmanager.com/gtag/js?id='+measurementId;
+ document.head.append(script);
+}
+
 function applyConsent(s){
  choice=valid(s)?s:null;notice.hidden=!!choice;
+ analytics(choice?.analytics===true);
  const fonts=one('#externalFonts');
  if(choice?.fonts&&!fonts){
   const link=document.createElement('link');link.id='externalFonts';link.rel='stylesheet';
@@ -66,11 +104,11 @@ function saveConsent(next){
  tell(write(consentKey,next)?'Cookie choices saved. You can change them in the footer.':'Choice applied for this page only. Browser storage is unavailable.');
 }
 for(const btn of all('[data-consent]'))btn.onclick=()=>{
- const yes=btn.dataset.consent==='yes';saveConsent({media:yes,fonts:yes});
+ const yes=btn.dataset.consent==='yes';saveConsent({media:yes,fonts:yes,analytics:yes&&configured});
 };
-one('#saveConsent').onclick=()=>saveConsent({media:one('#allowMedia').checked,fonts:one('#allowFonts').checked});
+one('#saveConsent').onclick=()=>saveConsent({media:one('#allowMedia').checked,fonts:one('#allowFonts').checked,analytics:configured&&stats.checked});
 const roomLink=document.createElement('a');roomLink.href='/prayer-room';roomLink.textContent='Prayer Room';one('footer .grid div:nth-child(2) h2')?.after(roomLink);
-const pages=[["Guided Rosary","/prayer-room#rosary","Prayer Room"],["Divine Mercy Chaplet","/prayer-room#mercy","Prayer Room"],["Novena tracker","/prayer-room#novena","Prayer Room"],["Silent prayer","/prayer-room#silence","Prayer Room"],["Evening Examen","/prayer-room#examen","Prayer Room"],["Lectio Divina","/prayer-room#lectio","Prayer Room"],["Works of mercy","/prayer-room#kindness","Prayer Room"],["Family prayer","/prayer-room#family","Prayer Room"],["Daily prayers","/prayers","Prayer and devotion"],["Simple Prayers","/simple-prayers","Prayer and devotion"],["Holy Rosary","/rosary","Prayer and devotion"],["Novenas","/novena","Prayer and devotion"],["Confessions","/confession","Prayer and devotion"],["Way of the Cross","/way-of-the-cross","Prayer and devotion"],["Lent","/lent","Prayer and devotion"],["Light a Candle","/light-a-candle","Prayer and devotion"],["Prayer Wall","/prayer-wall","Prayer and devotion"],["Bronze Serpent Prayer","/bronze-serpent-prayer","Daily prayers"],["Morning Prayer · Long","/morning-prayer","Daily prayers"],["Morning Prayer · Short","/short-morning-prayer","Daily prayers"],["Evening Prayer · Long","/evening-prayer","Daily prayers"],["Evening Prayer · Short","/short-evening-prayer","Daily prayers"],["Prayers before and after meals","/meal-prayers","Daily prayers"],["Prayers before and after study","/study-prayers","Daily prayers"],["Prayer in time of sickness","/prayer-in-sickness","Daily prayers"],["Prayer to the Guardian Angel","/guardian-angel","Daily prayers"],["Binding and Casting Out Prayer","/binding-and-casting-out","Daily prayers"],["Divine Mercy Chaplet · Second form","/divine-mercy-chaplet","Daily prayers"],["Holy Intercessory Rosary","/intercessory-rosary","Daily prayers"],["Eucharistic Prayer I","/eucharistic-prayer-1","The Order of Mass"],["Eucharistic Prayer II","/eucharistic-prayer-2","The Order of Mass"],["Eucharistic Prayer III","/eucharistic-prayer-3","The Order of Mass"],["Eucharistic Prayer IV","/eucharistic-prayer-4","The Order of Mass"],["Liturgical Calendar","/liturgical-calendar","Faith and learning"],["Saint of the Day","/saint-of-the-day","Faith and learning"],["Bible Verses","/bible-verses","Faith and learning"],["E-Books","/ebooks","Faith and learning"],["Kids Section","/kids","Faith and learning"],["Pope Leo XIV","/pope-leo-xiv","Faith and learning"],["Wallpapers","/wallpapers","Faith and learning"],["Calendar","/calendar","Events and media"],["Videos","/videos","Events and media"],["Our Lady of Fatima Shrine, Karjat","/fatima-shrine-karjat","Events and media"],["St. Joseph Church, Khandala","/st-joseph-khandala","Events and media"],["ShineVoiceTV","/shine-voice-tv","Events and media"],["ShineMusic","/shine-music","Events and media"],["Linktree","/social-links","Events and media"],["Shine Ministry","/about","Ministry and community"],["History","/history","Ministry and community"],["Share a testimony","/testimony","Ministry and community"],["Testimonials","/testimonials","Ministry and community"],["Subscribe","/subscribe","Ministry and community"],["Contact Us","/contact","Ministry and community"],["Feedback","/feedback","Ministry and community"],["Questions and answers","/faq","Ministry and community"],["Analytics","/analytics","Site information"],["Website Status","/status","Site information"],["Privacy Policy","/privacy","Site information"],["Terms and Conditions","/terms","Site information"],["Holy Bible","https://bible.shine-ministry.com","More resources"],["Compendium of the Catechism","https://cccc.shine-ministry.com","More resources"],["Daily liturgical readings","https://liturgy.kesug.com","More resources"],["Logosian Prayers","https://logos.shine-ministry.com","More resources"],["Promise Words","https://drive.google.com/drive/folders/1886DSUd95zMMOsiqfIewCXD4NgokQv-X","More resources"],["ShineVoiceTV online","https://tv.shineministry.xyz/home","More resources"],["Share this ministry","https://gravatar.com/shinuspirituality2024","More resources"],["Ministry AI","https://t.me/controlstats953_bot","More resources"]];
+const pages=[["Encounter God Almighty","/encounter","Scripture reflections"],["Guided Rosary","/prayer-room#rosary","Prayer Room"],["Divine Mercy Chaplet","/prayer-room#mercy","Prayer Room"],["Novena tracker","/prayer-room#novena","Prayer Room"],["Silent prayer","/prayer-room#silence","Prayer Room"],["Evening Examen","/prayer-room#examen","Prayer Room"],["Lectio Divina","/prayer-room#lectio","Prayer Room"],["Works of mercy","/prayer-room#kindness","Prayer Room"],["Family prayer","/prayer-room#family","Prayer Room"],["Daily prayers","/prayers","Prayer and devotion"],["Simple Prayers","/simple-prayers","Prayer and devotion"],["Holy Rosary","/rosary","Prayer and devotion"],["Novenas","/novena","Prayer and devotion"],["Confessions","/confession","Prayer and devotion"],["Way of the Cross","/way-of-the-cross","Prayer and devotion"],["Lent","/lent","Prayer and devotion"],["Light a Candle","/light-a-candle","Prayer and devotion"],["Prayer Wall","/prayer-wall","Prayer and devotion"],["Bronze Serpent Prayer","/bronze-serpent-prayer","Daily prayers"],["Morning Prayer · Long","/morning-prayer","Daily prayers"],["Morning Prayer · Short","/short-morning-prayer","Daily prayers"],["Evening Prayer · Long","/evening-prayer","Daily prayers"],["Evening Prayer · Short","/short-evening-prayer","Daily prayers"],["Prayers before and after meals","/meal-prayers","Daily prayers"],["Prayers before and after study","/study-prayers","Daily prayers"],["Prayer in time of sickness","/prayer-in-sickness","Daily prayers"],["Prayer to the Guardian Angel","/guardian-angel","Daily prayers"],["Binding and Casting Out Prayer","/binding-and-casting-out","Daily prayers"],["Divine Mercy Chaplet · Second form","/divine-mercy-chaplet","Daily prayers"],["Holy Intercessory Rosary","/intercessory-rosary","Daily prayers"],["Eucharistic Prayer I","/eucharistic-prayer-1","The Order of Mass"],["Eucharistic Prayer II","/eucharistic-prayer-2","The Order of Mass"],["Eucharistic Prayer III","/eucharistic-prayer-3","The Order of Mass"],["Eucharistic Prayer IV","/eucharistic-prayer-4","The Order of Mass"],["Liturgical Calendar","/liturgical-calendar","Faith and learning"],["Saint of the Day","/saint-of-the-day","Faith and learning"],["Bible Verses","/bible-verses","Faith and learning"],["E-Books","/ebooks","Faith and learning"],["Kids Section","/kids","Faith and learning"],["Pope Leo XIV","/pope-leo-xiv","Faith and learning"],["Wallpapers","/wallpapers","Faith and learning"],["Calendar","/calendar","Events and media"],["Videos","/videos","Events and media"],["Our Lady of Fatima Shrine, Karjat","/fatima-shrine-karjat","Events and media"],["St. Joseph Church, Khandala","/st-joseph-khandala","Events and media"],["ShineVoiceTV","/shine-voice-tv","Events and media"],["ShineMusic","/shine-music","Events and media"],["Linktree","/social-links","Events and media"],["Shine Ministry","/about","Ministry and community"],["History","/history","Ministry and community"],["Share a testimony","/testimony","Ministry and community"],["Testimonials","/testimonials","Ministry and community"],["Subscribe","/subscribe","Ministry and community"],["Contact Us","/contact","Ministry and community"],["Feedback","/feedback","Ministry and community"],["Questions and answers","/faq","Ministry and community"],["Analytics","/analytics","Site information"],["Website Status","/status","Site information"],["Privacy Policy","/privacy","Site information"],["Terms and Conditions","/terms","Site information"],["Holy Bible","https://bible.shine-ministry.com","More resources"],["Compendium of the Catechism","https://cccc.shine-ministry.com","More resources"],["Daily Mass readings","/readings","More resources"],["Logosian Prayers","https://logos.shine-ministry.com","More resources"],["Promise Words","https://drive.google.com/drive/folders/1886DSUd95zMMOsiqfIewCXD4NgokQv-X","More resources"],["ShineVoiceTV online","https://www.youtube.com/@shinevoicetv23","More resources"],["Share this ministry","https://gravatar.com/shinuspirituality2024","More resources"],["Ministry AI","https://t.me/controlstats953_bot","More resources"]];
 const query=one('#query');
 function search(){
  const words=query.value.trim().toLowerCase().split(/\s+/);
@@ -88,7 +126,7 @@ function search(){
 query.oninput=search;
 function openPanel(id){
  const panel=one('#'+id);
- if(id==='privacy'){panelFromBanner=notice.contains(document.activeElement);one('#allowMedia').checked=!!choice?.media;one('#allowFonts').checked=!!choice?.fonts}
+ if(id==='privacy'){panelFromBanner=notice.contains(document.activeElement);one('#allowMedia').checked=!!choice?.media;one('#allowFonts').checked=!!choice?.fonts;stats.checked=configured&&choice?.analytics===true}
  if(id==='finder'){query.value='';search()}
  panel.showModal();panel.scrollTop=0;
  if(id==='finder')query.focus();
@@ -106,6 +144,9 @@ one('#copyPage').onclick=async()=>{
  try{await navigator.clipboard.writeText(url);tell('Page link copied.')}
  catch{window.prompt('Copy this link',url)}
 };
+for(const [id,src] of [['#encounter','/encounter.js'],['#readingDate','/readings.js']]){
+ if(one(id)){const script=document.createElement('script');script.src=src;document.head.append(script)}
+}
 if(one('#mystery')){
  const days=[
  ['Glorious','SYCBptkrETM','The Resurrection','John 20, 1–9','Risen Lord, renew my hope and help me carry it to someone who feels alone.'],

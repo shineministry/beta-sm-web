@@ -1,0 +1,30 @@
+.hero .intro{min-width:0}
+.hero h1{font-size:clamp(2rem,4.2vw,3.8rem);text-wrap:balance}
+.verse-line{font:italic 500 clamp(1.45rem,3vw,2.4rem)/1.2 var(--serif);min-height:2.5em;color:var(--gold);overflow-wrap:anywhere}
+.writing::after{content:'';border-right:2px solid currentColor;margin-left:.1em}
+.verse-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.verse-controls,.date-nav,.mystery-links{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.verse-controls{font-size:.875rem;min-height:3rem}
+.verse-controls button{border:1px solid currentColor;border-radius:2rem;padding:.45rem .8rem;background:transparent;min-height:44px}
+.verse-controls a,.mystery-links a{color:inherit;text-underline-offset:.25em}
+.mystery-links{margin-top:1rem;font-size:.92rem}
+.date-nav input{max-width:100%;min-width:0;font:inherit;color:inherit;background:inherit;padding:.45em;border:1px solid currentColor;border-radius:.5em}
+.date-nav .action{margin:0;min-height:44px}
+.date-nav :disabled{opacity:.55;cursor:default}
+#readStatus{font-weight:bold;margin:1.6em 0 .4em}
+#passages section{border-top:1px solid var(--line);margin:1.6em 0;padding-top:1em}
+#passages h3{margin:0;font:600 1.42em/1.3 var(--serif)}
+#passages cite,#passages sup{color:var(--blue)}
+#passages sup{font:600 .65em/1 system-ui,sans-serif}
+#passages cite{display:block;margin:.25em 0 1em}
+.reading-note{font-size:.88em;border-top:1px solid var(--line);padding-top:1em}
+@media(max-width:700px){.verse-controls,.mystery-links{justify-content:center}.verse-controls span{width:100%}}
+@media print{.date-nav,.verse-controls button,#retryDay{display:none!important}}
+.liturgy-brand{display:flex;align-items:center;gap:.8rem;margin-bottom:1.6rem;border-bottom:1px solid var(--line);padding-bottom:1rem}
+.liturgy-brand strong{display:block;font:600 1.65rem/1.1 var(--serif)}
+.liturgy-brand small{display:block;font:600 .68rem/1.6 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--blue)}
+.liturgy-brand img{width:clamp(42px,12vw,66px);height:auto}
+.date-nav{margin-top:1.3em}
+.date-nav .action{padding:.55rem .85rem;font-size:.92rem}
+@media(max-width:540px){.date-nav{gap:.4rem}.date-nav label,.date-nav input{width:100%}.date-nav .action{flex:auto;font-size:.82rem;padding:.45rem .35rem}}
+@media print{.liturgy-brand{color:#000}#passages h3,#passages cite{break-after:avoid}}
