@@ -315,7 +315,7 @@ function addNews(){
  banner.setAttribute('aria-label','Announcements and Catholic news');
  banner.innerHTML=`
   <div class="wrap news-row">
-   <button type="button" class="news-open" aria-haspopup="dialog" aria-controls="newsDialog">Catholic News <span aria-hidden="true">↗</span></button>
+   <button type="button" class="news-open" aria-haspopup="dialog" aria-controls="newsDialog"><span>Catholic </span>News</button>
    <div class="news-window" aria-hidden="true"><div class="news-strip"></div></div>
    <button type="button" class="news-pause">Pause</button>
   </div>`;
@@ -331,8 +331,22 @@ function addNews(){
  open.setAttribute('aria-label','Catholic News · Read announcements and headlines');
  open.onclick=()=>dialog.showModal();
  dialog.querySelector('button').onclick=()=>dialog.close();
+ // Keep the component hidden if a cached or unavailable stylesheet lacks its layout.
+ banner.style.display='none';
  one('header').before(banner);
  document.body.append(dialog);
+ let queue=[announcement],position=0;
+ function showStory(){
+  const item=document.createElement('span');
+  item.textContent=queue[position];
+  strip.replaceChildren(item);
+  item.style.setProperty('--news-time',Math.max(7,item.offsetWidth/58)+'s');
+ }
+ strip.addEventListener('animationend',event=>{
+  if(event.animationName!=='ministry-story')return;
+  position=(position+1)%queue.length;
+  showStory();
+ });
  let paused=false,stories=[],last='',busy=false;
  function setPause(value){
   paused=value;
@@ -357,22 +371,16 @@ function addNews(){
   last=key;
   const list=dialog.querySelector('ol');
   list.replaceChildren();
-  const line=document.createElement('span');
-  line.textContent=announcement;
-  strip.replaceChildren(line);
-  function append(text){
-   const el=document.createElement('span');el.textContent=text;strip.append(el);
-  }
+  const next=[announcement];
   for(const story of fresh){
    const link=document.createElement('a'),item=document.createElement('li'),date=document.createElement('small');
    date.textContent=new Date(story.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · Vatican News';
    link.textContent=story.title;link.href=story.url;link.target='_blank';link.rel='noopener noreferrer';
-   item.append(date,link);list.append(item);append(story.title);
+   item.append(date,link);list.append(item);next.push(story.title+'  ·  Vatican News');
   }
-  if(!fresh.length)append('Open Catholic News for the latest stories from the Vatican.');
-  else append('Source · Vatican News');
-  for(const node of [...strip.children])strip.append(node.cloneNode(true));
-  strip.style.setProperty('--news-time',Math.max(18,strip.textContent.length/10)+'s');
+  if(!fresh.length)next.push('Open Catholic News for the latest stories from the Vatican.');
+  queue=next;
+  if(!strip.firstChild)showStory();
  }
  async function refresh(){
   if(busy||document.hidden)return;

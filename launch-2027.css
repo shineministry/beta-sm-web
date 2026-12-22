@@ -62,16 +62,17 @@
  }
  .shine-welcome .welcome-seal {
   display:grid;place-items:center;width:min(42vw,35vh,184px);aspect-ratio:1;
-  overflow:hidden;background:white;border-radius:50%;border:2px solid #f1d59c;
+  position:relative;box-sizing:border-box;border-radius:50%;border:2px solid #f1d59c;
+  background:radial-gradient(circle,#fff 48%,#fffaf0 68%,#efd7a7 72%);
   box-shadow:0 0 0 5px #122f4b,0 0 0 6px #f1d59c99,0 0 42px #f1d59c38;
   animation:shine-emerge .65s ease-out both;
  }
- .welcome-seal img {
-  display:block;width:85%;aspect-ratio:1;object-fit:cover;object-position:center top;
-  mix-blend-mode:multiply;
+ .shine-welcome .welcome-seal img {
+  position:absolute;display:block;width:68%;height:68%;left:16%;top:15.5%;
+  object-fit:contain;object-position:center;
  }
  .shine-welcome small {
-  margin:clamp(8px,2vh,22px) 0 6px;color:#f1d59c;
+  margin:clamp(18px,3vh,28px) 0 6px;color:#f1d59c;
   text-transform:uppercase;font:600 clamp(11px,1.3vw,14px)/1.4 system-ui,sans-serif;
   letter-spacing:.25em;padding-left:.25em;display:flex;align-items:center;gap:14px;
  }
@@ -81,5 +82,5 @@
  }
 }
 @keyframes shine-greeting {0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
-@keyframes shine-emerge {from{opacity:0;transform:translateY(8px) scale(.88)}}
+@keyframes shine-emerge {from{opacity:0}}
 @keyframes shine-rule {from{transform:scaleX(0)}}

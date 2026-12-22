@@ -58,7 +58,7 @@
   const logo=new Image();
   logo.alt='';
   logo.fetchPriority='high';
-  logo.src='/shine-welcome.jpeg';
+  logo.src='/d5870638c6efe12b2721dfed64f79392.jpg';
   logo.onerror=()=>seal.remove();
   seal.append(logo);
   greeting.append(seal,label,'Shine Ministry');
@@ -92,7 +92,7 @@
   panel.remove();
   root.classList.remove('waiting');
   welcome();
-  for(const src of ['/ministry.js?v=2','/visitor.js?v=8']){
+  for(const src of ['/ministry.js?v=2','/visitor.js?v=12']){
    const s=document.createElement('script');s.async=false;s.src=src;document.head.append(s);
   }
   if(location.hash){

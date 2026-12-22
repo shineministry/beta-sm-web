@@ -90,30 +90,27 @@ html.use-space .reading{line-height:2;word-spacing:.14em}
 @media(max-height:500px){header{position:static}}
 
 /* Catholic news and site announcements */
-.ministry-news{background:#102d48;color:#fffaf0;border-bottom:1px solid #d5b675}
-.news-row{display:flex;align-items:center;gap:1rem}
-.ministry-news button{background:transparent;color:inherit;min-height:44px;border:0;padding:0 .2rem;flex:none;font:600 max(.84rem,13px)/1.25 system-ui,sans-serif}
-.ministry-news .news-open{color:#f6d69a}
-.news-window{overflow:hidden;flex:1;min-width:0;font:500 max(.94rem,14px)/1.5 system-ui,sans-serif}
-.news-strip{display:flex;align-items:center;width:max-content;white-space:nowrap;animation:ministry-scroll var(--news-time,30s) linear infinite}
-.news-strip span:after{content:"✦";margin-inline:2rem;color:#e5c688}
-@keyframes ministry-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.ministry-news.paused .news-strip,.news-window:hover .news-strip,body:has(#newsDialog[open]) .news-strip{animation-play-state:paused}
+.ministry-news{display:block!important;background:#102d48;color:#fffaf0;border-bottom:1px solid #d5b675}
+.ministry-news .news-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(6px,2vw,20px);white-space:nowrap}
+.ministry-news button{background:transparent;color:inherit;min-height:44px;min-width:44px;border:0;border-radius:0;padding:0;cursor:pointer;font:600 clamp(13px,.86rem,16px)/1.25 system-ui,sans-serif}
+.ministry-news .news-open{color:#f6d69a;padding-right:10px;border-right:1px solid #ffffff38}
+.ministry-news .news-pause{font-variant-numeric:tabular-nums;width:48px;color:#f6d69a}
+.news-window{overflow:hidden;min-width:0;direction:ltr;font:500 max(.94rem,14px)/1.5 system-ui,sans-serif}
+.news-strip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news-strip span{display:block;box-sizing:content-box;width:max-content;max-width:none;padding-left:100%;animation:ministry-story var(--news-time,20s) linear both}
+@keyframes ministry-story{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.ministry-news.paused .news-strip span,body:has(#newsDialog[open]) .news-strip span{animation-play-state:paused}
 #newsDialog ol{padding:0;list-style:none}
 #newsDialog li{padding:.85rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 #newsDialog small{display:block;color:var(--muted);margin-bottom:.35rem}
 #newsDialog li a{font:600 1.15rem/1.45 var(--serif)}
 .use-contrast .ministry-news{background:black;color:white}
 .use-contrast .ministry-news .news-open{color:white;text-decoration:underline}
-.use-still .news-strip,.large .news-strip{animation:none;white-space:normal;width:auto;padding-block:.5rem}
-:is(.use-still,.large) .news-strip span:not(:first-child),:is(.use-still,.large) .news-pause,:is(.use-still,.large) .news-strip span:after{display:none}
+.use-still .news-strip span{display:inline;animation:none;padding:0}
+.use-still .news-pause{display:none}
 @media(prefers-reduced-motion:reduce){
- .news-strip{animation:none;white-space:normal;width:auto;padding-block:.5rem}
- .news-strip span:not(:first-child),.news-strip span:after,.news-pause{display:none}
+ .news-strip span{display:inline;animation:none;padding:0}
+ .news-pause{display:none}
 }
-@media(max-width:600px){
- .news-row{gap:.45rem}
- .news-open span{display:none}
- .large .news-row{display:block}
-}
-@media print{.ministry-news{display:none}}
+@media(max-width:360px){.news-open span{display:none}}
+@media print{.ministry-news{display:none!important}}
