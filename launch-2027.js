@@ -17,8 +17,33 @@
  const message=panel.querySelector('#dawn-message');
  // Keep the welcome independent of the countdown and owner preview.
  const emblem=panel.querySelector('.dawn-emblem svg')?.cloneNode(true);
+ // A page token stays in this tab only. It never contains a URL, query or preview key.
+ const visitKey='shine.lastPage.v1';
+ const pageToken=Math.random().toString(36).slice(2);
+ const lastPage=()=>{try{return sessionStorage.getItem(visitKey)}catch{return null}};
+ const navType=performance.getEntriesByType?.('navigation')?.[0]?.type;
+ function arriving(){
+  // Reloading and traversing within the site continue the current visit.
+  if(navType==='reload')return false;
+  if(navType==='back_forward'){
+   const activation=window.navigation?.activation;
+   if(activation)return !activation.from;
+   return !lastPage();
+  }
+  if(document.referrer){
+   try{return new URL(document.referrer).origin!==location.origin}catch{}
+  }
+  return !window.navigation?.activation?.from;
+ }
+ let pending=arriving(),ready=false;
+ window.addEventListener('pagehide',()=>{
+  try{sessionStorage.setItem(visitKey,pageToken)}catch{}
+ });
  function welcome(){
-  if(!emblem || document.hidden || !matchMedia('screen and (prefers-reduced-motion: no-preference) and (forced-colors: none)').matches)return;
+  ready=true;
+  if(!pending||document.hidden)return;
+  pending=false;
+  if(!emblem || !matchMedia('screen and (prefers-reduced-motion: no-preference) and (forced-colors: none)').matches)return;
   try{
    const prefs=JSON.parse(localStorage.getItem('shine.reading.v1'));
    if(prefs?.still || prefs?.contrast)return;
@@ -43,7 +68,15 @@
    if(event.target===greeting)dismiss();
   });
  }
- window.addEventListener('pageshow',event=>{if(event.persisted)welcome()});
+ document.addEventListener('visibilitychange',()=>{if(ready&&pending)welcome()});
+ window.addEventListener('pageshow',event=>{
+  if(!event.persisted)return;
+  // The same document was the last one to leave this origin when returning
+  // from outside. A different token means another ministry page was just open.
+  const last=lastPage();
+  pending=last ? last===pageToken : !window.navigation?.activation?.from;
+  if(ready)welcome();
+ });
  function openSite(){
   if(!active)return;
   active=false;
@@ -52,7 +85,7 @@
   panel.remove();
   root.classList.remove('waiting');
   welcome();
-  for(const src of ['/ministry.js','/visitor.js?v=4']){
+  for(const src of ['/ministry.js','/visitor.js?v=5']){
    const s=document.createElement('script');s.async=false;s.src=src;document.head.append(s);
   }
   if(location.hash){
