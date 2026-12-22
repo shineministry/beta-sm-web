@@ -16,7 +16,6 @@
  const output=[...panel.querySelectorAll('[data-unit]')];
  const message=panel.querySelector('#dawn-message');
  // Keep the welcome independent of the countdown and owner preview.
- const emblem=panel.querySelector('.dawn-emblem svg')?.cloneNode(true);
  // A page token stays in this tab only. It never contains a URL, query or preview key.
  const visitKey='shine.lastPage.v1';
  const pageToken=Math.random().toString(36).slice(2);
@@ -43,7 +42,7 @@
   ready=true;
   if(!pending||document.hidden)return;
   pending=false;
-  if(!emblem || !matchMedia('screen and (prefers-reduced-motion: no-preference) and (forced-colors: none)').matches)return;
+  if(!matchMedia('screen and (prefers-reduced-motion: no-preference) and (forced-colors: none)').matches)return;
   try{
    const prefs=JSON.parse(localStorage.getItem('shine.reading.v1'));
    if(prefs?.still || prefs?.contrast)return;
@@ -54,7 +53,15 @@
   greeting.hidden=true; // Invisible unless the matching animation CSS is available.
   const label=document.createElement('small');
   label.textContent='Welcome to';
-  greeting.append(emblem.cloneNode(true),label,'Shine Ministry');
+  const seal=document.createElement('span');
+  seal.className='welcome-seal';
+  const logo=new Image();
+  logo.alt='';
+  logo.fetchPriority='high';
+  logo.src='/shine-welcome.jpeg';
+  logo.onerror=()=>seal.remove();
+  seal.append(logo);
+  greeting.append(seal,label,'Shine Ministry');
   (root.classList.contains("waiting") ? panel : document.body).appendChild(greeting);
   const events=['pointerdown','keydown','wheel','touchstart','pagehide'];
   function dismiss(){
