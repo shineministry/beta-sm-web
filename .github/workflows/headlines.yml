@@ -15,6 +15,12 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
+      - name: Retain recent stories when a feed rotates or is offline
+        run: |
+          if git ls-remote --exit-code origin refs/heads/ministry-headlines; then
+            git fetch --depth=1 origin refs/heads/ministry-headlines
+            git show FETCH_HEAD:headlines.json > previous-headlines.json
+          fi
       - run: python3 tools/headlines.py
       - name: Save only changed headlines to the news branch
         shell: bash
@@ -30,5 +36,5 @@ jobs:
           cp "$RUNNER_TEMP/headlines.json" headlines.json
           git add -- headlines.json
           if git diff --cached --quiet; then exit 0; fi
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh Vatican News headlines'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh worldwide Catholic headlines'
           git push origin HEAD:refs/heads/ministry-headlines
