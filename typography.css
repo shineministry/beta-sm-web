@@ -1,0 +1,52 @@
+/* Reading hierarchy shared by ministry pages, including dynamically loaded Scripture. */
+main :is(h1,h2,h3,h4,figcaption,summary){text-wrap:balance;overflow-wrap:anywhere}
+main :is(p,li,blockquote){text-wrap:pretty;orphans:2;widows:2}
+main :is(strong,b){font-weight:700}
+main :is(em,i,cite){font-style:italic}
+main :is(u,ins){text-decoration-thickness:.07em;text-underline-offset:.18em}
+main mark{background:#ffedbb;color:#162f46;padding-inline:.1em;box-decoration-break:clone}
+main :is(h1,h2,h3,h4,summary,figcaption){break-after:avoid}
+main :is(p,li) a:not(.action){text-decoration-thickness:.07em;text-underline-offset:.17em}
+.reading{--rubric:#85362e;--accent:#b2823c;overflow-wrap:anywhere}
+.reading :is(h2,h3,h4){line-height:1.28;letter-spacing:normal;color:var(--ink);font-family:var(--serif);font-weight:600}
+.paper .reading h2{margin:1.7em 0 .7em;font-size:clamp(1.23em,2.5vw,1.52em);border-top:1px solid var(--line);padding-top:.95em}
+.paper .reading>h2:first-child,.paper .reading>section:first-child>h2:first-child,.paper .reading h2+h2{border:0;padding:0;margin-top:.85em}
+.paper .reading h3{margin:1.4em 0 .45em;font-size:1.13em;color:var(--blue)}
+.reading h4{font-size:1.05em;margin:1.2em 0 .4em}
+.reading :is(h2,h3,h4)+p{margin-top:.35em}
+.reading :is(ul,ol){padding-inline-start:1.55em;margin:1em 0}
+.reading li{padding-inline-start:.26em;margin-block:.5em}
+.reading li::marker{font-weight:bold;color:var(--blue)}
+.reading li>p{margin:.35em 0}
+.reading p.verse-line-text:has(+.verse-line-text){margin-bottom:.1em}
+.reading p.verse-line-text+.verse-line-text{margin-top:.1em}
+.reading :is(.rubric,.speaker){color:var(--rubric)}
+.reading .speaker{margin-inline-end:.15em}
+.reading .rubric{font-size:.96em;line-height:1.6;border-inline-start:2px solid var(--accent);padding-inline-start:.9em}
+.reading .consecration{padding:1em 1.15em;background:#faf6ec;border-inline-start:3px solid var(--accent);font-weight:600;line-height:1.65}
+.reading :is(ins,u){text-decoration-color:var(--accent)}
+.reading figcaption{font-size:.95em;color:var(--muted);font-style:italic;margin-top:.65em}
+.reading :is(summary,th){font-weight:600}
+.reading table{border-collapse:collapse;max-width:100%;margin-block:1.2em;font:inherit}
+.reading :is(td,th){text-align:start;border-bottom:1px solid var(--line);padding:.45em .7em}
+.reading th{background:#eef4fa}
+.reading :is(td,th) p{margin:0}
+.reading sup:not(#passages sup){line-height:0;font-size:.73em}
+.reading #passages cite{font-weight:600;font-size:1em}
+.reading #passages sup{font-variant-numeric:tabular-nums}
+.reading #passages section h3{margin-top:.2em;font-size:1.27em;color:var(--ink)}
+#workspace :is(p,li),.letter p{line-height:1.75}
+.letter strong{color:inherit}
+.use-contrast .reading{--rubric:#000;--accent:#000}
+.use-contrast main :is(mark,.consecration,th,figcaption){color:#000;background:white}
+.use-contrast main mark{outline:1px solid}
+@media(max-width:600px){
+ .reading :is(ol,ul){padding-inline-start:1.25em}
+ .reading .consecration{padding:.75em}
+ .reading :is(td,th){padding:.35em}
+}
+@media print{
+ main :is(.rubric,.speaker,h2,h3,cite,figcaption){color:black!important}
+ main :is(mark,.consecration){background:none;border-bottom:1pt solid}
+ .reading figure{break-inside:avoid}
+}
