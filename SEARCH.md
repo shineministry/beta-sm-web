@@ -25,4 +25,8 @@ Coverage runs from 1 December 2026 through 31 December 2027. Extend before Janua
 
 ## Analytics
 
-The GA4 web measurement ID in visitor.js is deliberately empty. Set measurementId to the supplied G- identifier after approval. No private API secret belongs here. Visitors who saved their choices before analytics was enabled must voluntarily opt in through Cookie settings. For the stream, turn off enhanced form interactions, site search and automatic outbound click tracking. Check privacy wording and data retention before enabling. Test with Tag Assistant and DebugView on the intended domain. A visitor can refuse analytics while allowing fonts or media. The external report on /analytics is separate and remains subject to embedded content consent.
+The GA4 measurement ID is configured in visitor.js. The tag is only loaded after opt-in. No private API secret belongs here. Visitors who saved their choices before analytics was enabled must voluntarily opt in through Cookie settings. For the stream, turn off enhanced form interactions, site search and automatic outbound click tracking. Check privacy wording and data retention before enabling. Test with Tag Assistant and DebugView on the intended domain. A visitor can refuse analytics while allowing fonts or media. The external report on /analytics is separate and remains subject to embedded content consent.
+
+## Catholic news
+
+The headlines workflow polls Vatican News twice an hour and writes only changed data to the ministry-headlines branch. The first run starts when the workflow reaches master. Check Actions after merging and use Run workflow to retry. Keep repository Actions enabled. Visitors receive only dated links from the last 72 hours. If there are no fresh headlines, the announcement remains and the Catholic News button links to the source.

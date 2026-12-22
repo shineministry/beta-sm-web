@@ -10,9 +10,12 @@ function tell(text){
  const msg=one('#message');msg.textContent=text;
  clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',4500);
 }
+const sizes=['50','75','90','100','112','125','150','200'];
+const scaleMenu=one('#scale');
+scaleMenu.replaceChildren(...sizes.map(v=>new Option(v+'%',v)));
 const prefs=['contrast','space','plain','links','still'];
 function applyReading(settings){
- const size=['100','112','125','150','200'].includes(settings?.scale)?settings.scale:'100';
+ const size=sizes.includes(settings?.scale)?settings.scale:'100';
  root.style.fontSize=size+'%';one('#scale').value=size;
  root.classList.toggle('large',Number(size)>112);
  for(const id of prefs){
@@ -32,8 +35,8 @@ one('#resetAccess').onclick=()=>{applyReading(null);saveReading()};
 const notice=one('#notice'), privacy=one('#privacy');
 const valid=s=>typeof s?.media==='boolean'&&typeof s?.fonts==='boolean';
 let choice=null, panelFromBanner=false;
-// Set the GA4 web measurement ID here only after approval. Empty means no Google tag.
-const measurementId='';
+// GA4 only loads after a separate visitor consent choice.
+const measurementId='G-218VDZ25WW';
 const stats=one('#allowStats');
 const configured=/^G-[A-Z0-9]{6,16}$/.test(measurementId)&&!!stats;
 let loaded=false,enabled=false;
@@ -302,6 +305,93 @@ window.addEventListener('popstate',e=>{
  if(e.state?.shineView)requestAnimationFrame(()=>restore(e.state.shineView));
  else if(menu.open)menu.close();
 });
+// The site announcement stays available if the news source is offline.
+function addNews(){
+ const announcement='Welcome to the newly renovated Shine Ministry website!';
+ const source='https://www.vaticannews.va/en.html';
+ const feed='https://raw.githubusercontent.com/shineministry/beta-sm-web/ministry-headlines/headlines.json';
+ const banner=document.createElement('aside');
+ banner.className='ministry-news';
+ banner.setAttribute('aria-label','Announcements and Catholic news');
+ banner.innerHTML=`
+  <div class="wrap news-row">
+   <button type="button" class="news-open" aria-haspopup="dialog" aria-controls="newsDialog">Catholic News <span aria-hidden="true">↗</span></button>
+   <div class="news-window" aria-hidden="true"><div class="news-strip"></div></div>
+   <button type="button" class="news-pause">Pause</button>
+  </div>`;
+ const dialog=document.createElement('dialog');
+ dialog.id='newsDialog';
+ dialog.setAttribute('aria-labelledby','newsTitle');
+ dialog.innerHTML=`<div class="row"><h2 id="newsTitle">Catholic News</h2><button class="dismiss" type="button" aria-label="Close headlines">×</button></div>
+ <p></p><ol></ol><a class="news-source" target="_blank" rel="noopener noreferrer">Latest from Vatican News ↗</a>`;
+ dialog.querySelector('p').textContent=announcement;
+ dialog.querySelector('.news-source').href=source;
+ const strip=banner.querySelector('.news-strip'),pause=banner.querySelector('.news-pause');
+ const open=banner.querySelector('.news-open');
+ open.setAttribute('aria-label','Catholic News · Read announcements and headlines');
+ open.onclick=()=>dialog.showModal();
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ one('header').before(banner);
+ document.body.append(dialog);
+ let paused=false,stories=[],last='',busy=false;
+ function setPause(value){
+  paused=value;
+  banner.classList.toggle('paused',paused);
+  pause.textContent=paused?'Play':'Pause';
+  pause.setAttribute('aria-label',paused?'Play news ticker':'Pause news ticker');
+ }
+ setPause(false);
+ pause.onclick=()=>setPause(!paused);
+ function valid(x){
+  if(typeof x?.title!=='string'||!x.title.trim()||x.title.length>220||typeof x.url!=='string')return false;
+  try{
+   const url=new URL(x.url),age=Date.now()-Date.parse(x.date);
+   return url.origin==='https://www.vaticannews.va'&&url.pathname.startsWith('/en/')&&age>=-600000&&age<259200000;
+  }catch{return false}
+ }
+ function draw(){
+  if(paused||dialog.open)return;
+  const fresh=stories.filter(valid).slice(0,6);
+  const key=JSON.stringify(fresh);
+  if(last===key)return;
+  last=key;
+  const list=dialog.querySelector('ol');
+  list.replaceChildren();
+  const line=document.createElement('span');
+  line.textContent=announcement;
+  strip.replaceChildren(line);
+  function append(text){
+   const el=document.createElement('span');el.textContent=text;strip.append(el);
+  }
+  for(const story of fresh){
+   const link=document.createElement('a'),item=document.createElement('li'),date=document.createElement('small');
+   date.textContent=new Date(story.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · Vatican News';
+   link.textContent=story.title;link.href=story.url;link.target='_blank';link.rel='noopener noreferrer';
+   item.append(date,link);list.append(item);append(story.title);
+  }
+  if(!fresh.length)append('Open Catholic News for the latest stories from the Vatican.');
+  else append('Source · Vatican News');
+  for(const node of [...strip.children])strip.append(node.cloneNode(true));
+  strip.style.setProperty('--news-time',Math.max(18,strip.textContent.length/10)+'s');
+ }
+ async function refresh(){
+  if(busy||document.hidden)return;
+  busy=true;
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
+  try{
+   const response=await fetch(feed,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+   if(!response.ok)return;
+   const data=await response.json();
+   if(Array.isArray(data)&&data.some(valid))stories=data;
+  }catch{}finally{clearTimeout(timeout);busy=false;draw()}
+ }
+ dialog.addEventListener('close',draw);
+ pause.addEventListener('click',draw);
+ draw();refresh();
+ setInterval(refresh,30*60*1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+}
+addNews();
 restore(history.state?.shineView);
 
 for(const b of all('[data-open]')){b.hidden=false;b.onclick=()=>openPanel(b.dataset.open)}
