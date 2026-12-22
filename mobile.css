@@ -1,0 +1,102 @@
+/* Shared space for the optional CatholicAdNet sticky footer. */
+.phone-links{display:none}
+html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--ad-space)}
+.has-sponsor footer{padding-bottom:var(--ad-space)}
+.has-sponsor #message:not(:empty){bottom:var(--ad-space)}
+#ministry-sponsor{max-width:100%;text-align:center}
+@media screen and (max-width:760px){
+ html{scroll-padding-top:5.25rem}
+ html.has-sponsor{--ad-space:calc(105px + env(safe-area-inset-bottom,0px))}
+ .wrap{width:calc(100% - 2rem)}
+ header .row{height:auto;min-height:64px;gap:.45rem;flex-wrap:wrap;padding:8px 0}
+ header .brand{gap:.35rem;font-size:clamp(1rem,4.6vw,1.35rem)}
+ header .brand img{display:block;width:clamp(30px,9vw,42px)}
+ header .brand small{display:none}
+ header nav{gap:4px;margin-left:auto}
+ header .utility,header .menu{width:44px;height:44px;min-height:44px;padding:0;justify-content:center}
+ header .utility{border:0;background:transparent}
+ header .menu{width:auto;padding-inline:.85rem}
+ header .menu svg{display:none}
+ .phone-links{display:grid;grid-template-columns:repeat(4,auto);gap:0;align-items:stretch;background:var(--ink);padding:0 6px}
+ body nav.phone-links>a{display:grid;place-items:center;min-height:46px;color:white;text-decoration:none;text-align:center;padding:5px 3px;font-size:.84rem;line-height:1.2}
+ body nav.phone-links>a[aria-current]{color:#ffe0a2;box-shadow:inset 0 -3px #e5c688}
+ .phone-links a:focus-visible{outline-offset:-3px}
+ #notice .row{padding-block:.85rem;gap:.65rem}
+ #notice p{font-size:.86rem;line-height:1.46}
+ #notice .choices{width:100%;gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #notice .choices button{font-size:.82rem;padding:.45rem .15rem;overflow-wrap:anywhere}
+ dialog{width:calc(100vw - 1.25rem);max-height:88dvh;padding:1rem}
+ dialog .choices button{flex:1 1 7rem}
+ dialog label{align-items:flex-start}
+ dialog input[type=checkbox]{margin-top:.25rem}
+ dialog .size{flex-wrap:wrap}
+ .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 29%;gap:.6rem .5rem;align-items:center;padding:1.55rem 0 1.8rem}
+ .hero .intro{display:contents}
+ .hero .kicker{grid-column:1/-1;justify-content:flex-start;font-size:.65rem;letter-spacing:.14em}
+ .hero .kicker:before{display:none}
+ .hero h1{grid-area:2/1;text-align:left;font-size:clamp(1.95rem,7.8vw,3rem);margin:.1rem 0;overflow-wrap:anywhere}
+ .hero .portrait{grid-area:2/2;align-self:center;width:100%;max-width:148px;margin:auto;padding:4px;border:1px solid #e5c688aa;border-radius:50% 50% 8px 8px}
+ .hero .portrait:before{display:none}
+ .hero #encounter,.hero .intro p,.hero .intro>.actions{grid-column:1/-1}
+ .hero .intro p{text-align:left;margin:.3rem 0 .45rem;font-size:1rem;line-height:1.55}
+ .hero #encounter{border-block:1px solid #ffffff36;padding:.8rem 0;text-align:left}
+ .verse-line{font-size:clamp(1.36rem,5.8vw,1.75rem);min-height:1.4em}
+ .verse-controls{justify-content:flex-start;gap:.5rem;margin-top:.3rem}
+ .verse-controls span{font-size:.91rem;flex:1;min-width:8rem;overflow-wrap:anywhere}
+ .verse-controls a{padding:.35rem 0}
+ .hero .intro>.actions{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+ .hero .action{justify-content:center;min-height:48px;text-align:center;padding:.75rem .4rem;white-space:normal;line-height:1.3}
+ .quick .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;width:100%;padding-block:.75rem}
+ .quick .wrap a{display:flex;flex-direction:column;text-align:center;gap:.45rem;padding:.4rem;font-size:.88rem;line-height:1.3;border-top:0;overflow-wrap:anywhere}
+ .quick .wrap a+a{border-left:1px solid var(--line)}
+ .quick .wrap a:after,.quick .wrap small{display:none}
+ .daily,.band .grid,.community .grid,.letter .wrap{display:grid;grid-template-columns:1fr;gap:1rem}
+ .band,.letter,.community{padding-block:1.75rem}
+ .band .card{margin:0;display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr);gap:.25rem .9rem;padding:1.05rem;border-radius:15px}
+ .band .card svg{grid-row:1/3}
+ .band .card h3,.band .card small{grid-column:2;margin:0}
+ .band .card h3{font-size:1.25rem}
+ .band .card span{display:none}
+ .paper{margin:.85rem auto;padding:1.15rem;border-radius:16px}
+ .paper h1{font-size:clamp(1.8rem,7.5vw,2.4rem);line-height:1.15}
+ .paper .tools{margin:1rem 0;padding:.6rem 0}
+ .tools button,.reading .action,.directory a{min-height:44px}
+ .reading{font-size:1.09rem;line-height:1.76}
+ .reading .action{margin:.3rem 0;white-space:normal}
+ .reading table{width:100%;overflow-wrap:anywhere}
+ .reading iframe{max-height:68dvh}
+ .reading .placeholder{padding:1rem}
+ .reading .date-nav .action{margin:0}
+ .reading #readStatus{margin-top:1rem}
+ #passages h2{line-height:1.25}
+ .directory section{padding:1rem}
+ .directory a{display:flex;align-items:center;padding:.6rem 0}
+ .preferences button,footer .grid a{min-height:44px}
+ footer .grid a{display:flex;align-items:center;overflow-wrap:anywhere}
+ footer .fine .actions{gap:.7rem 1rem}
+ .large nav.phone-links>a{display:grid}
+ .large .phone-links{grid-template-columns:1fr 1fr}
+ .large .hero .wrap,.large .hero .intro>.actions,.large .quick .wrap,.large #notice .choices{grid-template-columns:minmax(0,1fr)}
+ .large .hero .portrait{display:none}
+ .large .quick .wrap a+a{border-left:0;border-top:1px solid var(--line)}
+ .large .verse-controls span{flex-basis:100%}
+ .large .hero,.large footer,.large .wrap,.large dialog{overflow-wrap:anywhere}
+}
+@media screen and (max-width:380px){
+ .wrap{width:calc(100% - 1.25rem)}
+ header .row{gap:.125rem}
+ header .brand{font-size:1rem}
+ header .menu{padding-inline:.6rem;font-size:.8rem}
+ header nav{gap:0}
+ body nav.phone-links>a{font-size:.77rem}
+ .paper{padding:1rem .85rem}
+ .verse-line{min-height:2.4em}
+}
+@media screen and (min-width:761px) and (max-width:1050px){
+ .phone-links{display:flex;justify-content:center;gap:2rem;background:var(--ink)}
+ .large .phone-links{display:grid;grid-template-columns:1fr 1fr;gap:0}
+ .large nav.phone-links>a{display:flex;justify-content:center}
+ body nav.phone-links>a{display:flex;align-items:center;min-height:44px;color:white;text-decoration:none}
+ body nav.phone-links>a[aria-current]{color:#ffe0a2;box-shadow:inset 0 -3px #e5c688}
+}
+@media print{.phone-links,#ministry-sponsor{display:none!important}}

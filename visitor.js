@@ -39,7 +39,7 @@ const configured=/^G-[A-Z0-9]{6,16}$/.test(measurementId)&&!!stats;
 let loaded=false,enabled=false;
 if(configured){
  stats.disabled=false;
- one('#statsNote').textContent='Allow Google to measure page visits using cookies. Advertising features are off.';
+ one('#statsNote').textContent='Allow Google to measure page visits using cookies. Google advertising features are off.';
 }
 function analytics(allowed){
  if(!configured||enabled===allowed)return;
@@ -69,9 +69,45 @@ function analytics(allowed){
  document.head.append(script);
 }
 
+// CleanMedia supplies one footer manager per document. It controls ad fill and layout.
+const adsChoice=one('#allowAds');
+let adStarted=false;
+function advertising(allowed){
+ if(!one('link[rel="canonical"]')||!adsChoice)return;
+ if(!allowed){
+  if(adStarted){
+   // Reload to unload partner scripts, timers and dynamically created frames.
+   adStarted=false;
+   location.reload();
+  }
+  return;
+ }
+ // The provider includes the full page URL in its request. Avoid private parameters.
+ if(adStarted||location.hash.startsWith('#preview='))return;
+ for(const key of new URLSearchParams(location.search).keys()){
+  if(!['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].includes(key))return;
+ }
+ adStarted=true;
+ const slot=document.createElement('aside');
+ slot.id='ministry-sponsor';
+ slot.setAttribute('aria-label','Advertisement');
+ const unit=document.createElement('ins');
+ unit.className='CANBMDDisplayAD';
+ unit.dataset.bmdAdUnit='1334238920260423T1127266101F30B5CAA60B4413AE400ABF4FE9CF4E';
+ unit.style.display='block';
+ const loader=document.createElement('script');
+ loader.async=true;
+ loader.src='https://secureaddisplay.com/au/bmd/';
+ loader.referrerPolicy='strict-origin-when-cross-origin';
+ loader.onerror=()=>{slot.remove();root.classList.remove('has-sponsor')};
+ slot.append(unit,loader);
+ root.classList.add('has-sponsor');
+ one('footer').append(slot);
+}
 function applyConsent(s){
  choice=valid(s)?s:null;notice.hidden=!!choice;
  analytics(choice?.analytics===true);
+ advertising(choice?.ads===true);
  const fonts=one('#externalFonts');
  if(choice?.fonts&&!fonts){
   const link=document.createElement('link');link.id='externalFonts';link.rel='stylesheet';
@@ -98,15 +134,19 @@ function saveConsent(next){
  if(privacy.open)privacy.close();
  panelFromBanner=false;
  const target=document.activeElement?.closest('.placeholder');
+ const saved=write(consentKey,next);
+ if(!saved&&adStarted&&!next.ads){
+  try{localStorage.removeItem(consentKey)}catch{}
+ }
  applyConsent(next);
  if(fromBanner||notice.contains(document.activeElement))one('#main').focus({preventScroll:true});
  if(target&&next.media)target.parentNode.focus({preventScroll:true});
- tell(write(consentKey,next)?'Cookie choices saved. You can change them in the footer.':'Choice applied for this page only. Browser storage is unavailable.');
+ tell(saved?'Cookie choices saved. You can change them in the footer.':'Choice applied for this page only. Browser storage is unavailable.');
 }
 for(const btn of all('[data-consent]'))btn.onclick=()=>{
- const yes=btn.dataset.consent==='yes';saveConsent({media:yes,fonts:yes,analytics:yes&&configured});
+ const yes=btn.dataset.consent==='yes';saveConsent({media:yes,fonts:yes,ads:yes,analytics:yes&&configured});
 };
-one('#saveConsent').onclick=()=>saveConsent({media:one('#allowMedia').checked,fonts:one('#allowFonts').checked,analytics:configured&&stats.checked});
+one('#saveConsent').onclick=()=>saveConsent({media:one('#allowMedia').checked,fonts:one('#allowFonts').checked,ads:!!adsChoice?.checked,analytics:configured&&stats.checked});
 const roomLink=document.createElement('a');roomLink.href='/prayer-room';roomLink.textContent='Prayer Room';one('footer .grid div:nth-child(2) h2')?.after(roomLink);
 const pages=[["Encounter God Almighty","/encounter","Scripture reflections"],["Guided Rosary","/prayer-room#rosary","Prayer Room"],["Divine Mercy Chaplet","/prayer-room#mercy","Prayer Room"],["Novena tracker","/prayer-room#novena","Prayer Room"],["Silent prayer","/prayer-room#silence","Prayer Room"],["Evening Examen","/prayer-room#examen","Prayer Room"],["Lectio Divina","/prayer-room#lectio","Prayer Room"],["Works of mercy","/prayer-room#kindness","Prayer Room"],["Family prayer","/prayer-room#family","Prayer Room"],["Daily prayers","/prayers","Prayer and devotion"],["Simple Prayers","/simple-prayers","Prayer and devotion"],["Holy Rosary","/rosary","Prayer and devotion"],["Novenas","/novena","Prayer and devotion"],["Confessions","/confession","Prayer and devotion"],["Way of the Cross","/way-of-the-cross","Prayer and devotion"],["Lent","/lent","Prayer and devotion"],["Light a Candle","/light-a-candle","Prayer and devotion"],["Prayer Wall","/prayer-wall","Prayer and devotion"],["Bronze Serpent Prayer","/bronze-serpent-prayer","Daily prayers"],["Morning Prayer · Long","/morning-prayer","Daily prayers"],["Morning Prayer · Short","/short-morning-prayer","Daily prayers"],["Evening Prayer · Long","/evening-prayer","Daily prayers"],["Evening Prayer · Short","/short-evening-prayer","Daily prayers"],["Prayers before and after meals","/meal-prayers","Daily prayers"],["Prayers before and after study","/study-prayers","Daily prayers"],["Prayer in time of sickness","/prayer-in-sickness","Daily prayers"],["Prayer to the Guardian Angel","/guardian-angel","Daily prayers"],["Binding and Casting Out Prayer","/binding-and-casting-out","Daily prayers"],["Divine Mercy Chaplet · Second form","/divine-mercy-chaplet","Daily prayers"],["Holy Intercessory Rosary","/intercessory-rosary","Daily prayers"],["Eucharistic Prayer I","/eucharistic-prayer-1","The Order of Mass"],["Eucharistic Prayer II","/eucharistic-prayer-2","The Order of Mass"],["Eucharistic Prayer III","/eucharistic-prayer-3","The Order of Mass"],["Eucharistic Prayer IV","/eucharistic-prayer-4","The Order of Mass"],["Liturgical Calendar","/liturgical-calendar","Faith and learning"],["Saint of the Day","/saint-of-the-day","Faith and learning"],["Bible Verses","/bible-verses","Faith and learning"],["E-Books","/ebooks","Faith and learning"],["Kids Section","/kids","Faith and learning"],["Pope Leo XIV","/pope-leo-xiv","Faith and learning"],["Wallpapers","/wallpapers","Faith and learning"],["Calendar","/calendar","Events and media"],["Videos","/videos","Events and media"],["Our Lady of Fatima Shrine, Karjat","/fatima-shrine-karjat","Events and media"],["St. Joseph Church, Khandala","/st-joseph-khandala","Events and media"],["ShineVoiceTV","/shine-voice-tv","Events and media"],["ShineMusic","/shine-music","Events and media"],["Linktree","/social-links","Events and media"],["Shine Ministry","/about","Ministry and community"],["History","/history","Ministry and community"],["Share a testimony","/testimony","Ministry and community"],["Testimonials","/testimonials","Ministry and community"],["Subscribe","/subscribe","Ministry and community"],["Contact Us","/contact","Ministry and community"],["Feedback","/feedback","Ministry and community"],["Questions and answers","/faq","Ministry and community"],["Analytics","/analytics","Site information"],["Website Status","/status","Site information"],["Privacy Policy","/privacy","Site information"],["Terms and Conditions","/terms","Site information"],["Holy Bible","https://bible.shine-ministry.com","More resources"],["Compendium of the Catechism","https://cccc.shine-ministry.com","More resources"],["Daily Mass readings","/readings","More resources"],["Logosian Prayers","https://logos.shine-ministry.com","More resources"],["Promise Words","https://drive.google.com/drive/folders/1886DSUd95zMMOsiqfIewCXD4NgokQv-X","More resources"],["ShineVoiceTV online","https://www.youtube.com/@shinevoicetv23","More resources"],["Share this ministry","https://gravatar.com/shinuspirituality2024","More resources"],["Ministry AI","https://t.me/controlstats953_bot","More resources"]];
 const query=one('#query');
@@ -126,7 +166,7 @@ function search(){
 query.oninput=search;
 function openPanel(id){
  const panel=one('#'+id);
- if(id==='privacy'){panelFromBanner=notice.contains(document.activeElement);one('#allowMedia').checked=!!choice?.media;one('#allowFonts').checked=!!choice?.fonts;stats.checked=configured&&choice?.analytics===true}
+ if(id==='privacy'){panelFromBanner=notice.contains(document.activeElement);one('#allowMedia').checked=!!choice?.media;one('#allowFonts').checked=!!choice?.fonts;if(adsChoice)adsChoice.checked=choice?.ads===true;stats.checked=configured&&choice?.analytics===true}
  if(id==='finder'){query.value='';search()}
  panel.showModal();panel.scrollTop=0;
  if(id==='finder')query.focus();
