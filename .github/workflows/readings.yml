@@ -1,0 +1,42 @@
+name: Maintain daily Mass readings
+on:
+  schedule:
+    - cron: '34 2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['tools/readings.py', 'tools/extend_readings.py', '.github/workflows/readings.yml']
+permissions:
+  contents: write
+concurrency: ministry-readings
+jobs:
+  extend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load published archive
+        run: |
+          set -eu
+          if git ls-remote --exit-code origin refs/heads/ministry-readings; then
+            git fetch --depth=1 origin refs/heads/ministry-readings
+            git worktree add --detach "$RUNNER_TEMP/archive" FETCH_HEAD
+          else
+            git worktree add --orphan -b readings-initial "$RUNNER_TEMP/archive"
+          fi
+      - name: Import and check future months
+        run: python3 tools/extend_readings.py "$RUNNER_TEMP/archive"
+      - name: Publish validated data only
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/archive"
+          git add -- '*.json'
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update verified months for Mass readings'
+          git push origin HEAD:refs/heads/ministry-readings
+      - name: Report coverage gaps
+        run: |
+          if test -f coverage-shortfall; then
+            echo "::error::Reading coverage needs attention. See calendar and verse checks above."
+            exit 1
+          fi

@@ -1,7 +1,27 @@
 (() => {
  const byId=id=>document.getElementById(id);
  const date=byId('readingDate'), content=byId('passages'), status=byId('readStatus');
- const start='2026-12-01', end='2027-12-31';
+ const start='2026-12-01', bundled='2027-12-31';
+ const remote='https://raw.githubusercontent.com/shineministry/beta-sm-web/ministry-readings/';
+ let end=bundled,checked='',checking,retryAt=0;
+ function checkRange(){
+  if(checking)return checking;
+  checking=(async()=>{
+   retryAt=Date.now()+30*60000;
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+   try{
+    const response=await fetch(remote+'range.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+    if(!response.ok)return;
+    const data=await response.json();
+    if(typeof data.end!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.end)||data.end<end||local(new Date(data.end+'T12:00:00'))!==data.end)return;
+    end=data.end;
+    date.max=end;
+    checked=today();
+    byId('nextDay').disabled=!date.value||date.value>=end;
+   }catch{}finally{clearTimeout(timer);checking=null}
+  })();
+  return checking;
+ }
  date.min=start;
  date.max=end;
  const local=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -197,16 +217,20 @@
   byId('massSeason').textContent='';
   byId('retryDay').hidden=true;
   if(!day||!date.validity.valid||date.value!==day){
-   status.textContent='Choose a date between December 2026 and December 2027.';
+   status.textContent='Readings are available from 1 December 2026 through '+new Date(end+'T12:00:00').toLocaleDateString('en-GB',{dateStyle:'long'})+'.';
+   byId('retryDay').hidden=false;
    return;
   }
   status.textContent='Loading readings…';
   const month=day.slice(0,7);
   try{
    if(!cache.has(month)){
-    const response=await fetch('/scripture-data/'+month+'.json');
+    const base=day>bundled?remote:'/scripture-data/';
+    const response=await fetch(base+month+'.json',{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
     if(!response.ok)throw Error();
-    cache.set(month,await response.json());
+    const entries=await response.json();
+    if(!Array.isArray(entries[day]))throw Error();
+    cache.set(month,entries);
    }
    if(current!==request)return;
    const [title,season,readings]=cache.get(month)[day];
@@ -252,7 +276,7 @@
  }
  date.onchange=()=>{follow=false;show(date.value)};
  byId('readToday').onclick=()=>{follow=true;show(today())};
- byId('retryDay').onclick=()=>show(date.value);
+ byId('retryDay').onclick=async()=>{await checkRange();show(date.value||today())};
  for(const [id,n] of [['previousDay',-1],['nextDay',1]]){
   byId(id).onclick=()=>{
    const d=new Date(date.value+'T12:00:00');
@@ -260,10 +284,18 @@
    follow=false;show(local(d));
   };
  }
- function rollover(){if(follow&&!document.hidden&&date.value!==today())show(today())}
+ async function rollover(){
+  if(document.hidden)return;
+  if(checked!==today()&&Date.now()>=retryAt)await checkRange();
+  if(follow&&(date.value!==today()||(!content.firstChild&&today()<=end)))show(today());
+ }
  document.addEventListener('visibilitychange',rollover);
  setInterval(rollover,60000);
  const previous=history.state?.shineView?.day;
  follow=!previous||previous===today();
- show(previous||today()).then(()=>document.dispatchEvent(new Event('shine-readings-ready')));
+ const first=previous||today();
+ const range=checkRange();
+ const initial=first>bundled?range.then(()=>show(first)):show(first);
+ initial.then(()=>document.dispatchEvent(new Event('shine-readings-ready')));
+ window.addEventListener('online',()=>{checked='';retryAt=0;rollover()});
 })();

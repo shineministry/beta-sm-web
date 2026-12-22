@@ -342,7 +342,7 @@ function addNews(){
  const strip=banner.querySelector('.news-strip'),pause=banner.querySelector('.news-pause');
  const open=banner.querySelector('.news-open');
  open.setAttribute('aria-label','Catholic News · Read announcements and headlines');
- open.onclick=()=>dialog.showModal();
+ open.onclick=()=>{draw();dialog.showModal();refresh()};
  dialog.querySelector('button').onclick=()=>dialog.close();
  // Keep the component hidden if a cached or unavailable stylesheet lacks its layout.
  banner.style.display='none';
@@ -431,24 +431,25 @@ function addNews(){
   busy=true;
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
   try{
-   const response=await fetch(feed,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+   const response=await fetch(feed+'?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
    if(!response.ok)return;
    const data=await response.json();
    if(Array.isArray(data)){
     const found=data.map(storyOf).filter(Boolean);
     if(found.length)stories=found;
    }
-  }catch{}finally{clearTimeout(timeout);busy=false;if(!dialog.open)draw();next()}
+  }catch{}finally{clearTimeout(timeout);busy=false;if(!dialog.open||!dialog.querySelector('a:focus'))draw();next()}
  }
  dialog.addEventListener('close',()=>{draw();next()});
  window.addEventListener('pageshow',e=>{
   if(e.persisted){active=false;setPause(false);next();refresh()}
  });
  document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden){if(!stories.length)refresh();else next()}
+  if(!document.hidden){refresh();next()}
  });
  strip.textContent='Catholic news from around the world';
  refresh();
+ window.addEventListener('online',refresh);
  setInterval(refresh,30*60*1000);
 }
 addNews();
@@ -475,7 +476,7 @@ one('#copyPage').onclick=async()=>{
  try{await navigator.clipboard.writeText(url);tell('Page link copied.')}
  catch{window.prompt('Copy this link',url)}
 };
-for(const [id,src] of [['#encounter','/encounter.js'],['#readingDate','/readings.js?v=15']]){
+for(const [id,src] of [['#encounter','/encounter.js'],['#readingDate','/readings.js?v=17']]){
  if(one(id)){const script=document.createElement('script');script.src=src;document.head.append(script)}
 }
 if(one('#mystery')){

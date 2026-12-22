@@ -8,8 +8,13 @@ from collections import defaultdict
 names='Gen|Exod|Lev|Num|Deut|Josh|Judg|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Job|Ps|Song of Songs|Isa|Jer|Ezek|Hosea|Joel|Amos|Jonah|Micah|Zephaniah|Haggai|Zechariah|Malachi|Tobit|Esther|Wisdom|Sirach|Baruch|1 Maccabees|2 Maccabees|Dan|Matt|Mark|Luke|John|Acts|Rom|1 Cor|2 Cor|Gal|Eph|Phil|Col|1 Thess|1 Tim|2 Tim|Heb|James|1 Pet|2 Pet|1 John|Rev|Sir'
 codes='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH JOB PSA SOL ISA JER EZE HOS JOE AMO JON MIC ZEP HAG ZEC MAL TOB ESG WIS SIR BAR 1MA 2MA DNG MAT MAR LUK JOH ACT ROM 1CO 2CO GAL EPH PHI COL 1TH 1TI 2TI HEB JAM 1PE 2PE 1JO REV SIR'
 books=dict(zip(names.split('|'),codes.split(),strict=True))
+books.update({'2 Thess':'2TH','2 John':'2JO','3 John':'3JO','Jude':'JUD',
+              'Titus':'TIT','Philem':'PHM','Philemon':'PHM','Eccl':'ECC','Ecclesiastes':'ECC',
+              'Prov':'PRO','Proverbs':'PRO','Lam':'LAM','Lamentations':'LAM','Hab':'HAB',
+              'Habakkuk':'HAB','Obadiah':'OBA','Nahum':'NAM','Judith':'JDT','Ezra':'EZR'})
 bible=defaultdict(dict)
 for line in Path(sys.argv[1]).read_text(encoding='utf-8-sig').splitlines():
+    if not line.strip():continue
     book,cv,text=line.split(' ',2)
     ch,v=map(int,cv.split(':'))
     bible[book,ch][v]=text
@@ -63,7 +68,7 @@ def passage(citation):
 
 monthly=defaultdict(dict)
 for source in sys.argv[2:]:
-    for d in json.loads(Path(source).read_text())['days']:
+    for d in json.loads(Path(source).read_text(encoding='utf-8-sig'))['days']:
         date=d['date']
         if date<'2026-12-01':continue
         readings=[]
@@ -72,4 +77,4 @@ for source in sys.argv[2:]:
             readings.append([item['id'],ref,passage(ref)])
         monthly[date[:7]][date]=[d['celebration']['title']['en'],d['season']['name']['en'],readings]
 for month,days in monthly.items():
-    Path('scripture-data',month+'.json').write_text(json.dumps(days,ensure_ascii=False,separators=(',',':'))+'\n')
+    Path('scripture-data',month+'.json').write_text(json.dumps(days,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')

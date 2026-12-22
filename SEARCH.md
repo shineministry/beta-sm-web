@@ -14,7 +14,7 @@ The public Google Sites homepage, navigation and embedded sitemap led to 53 dist
 
 The site serves its own monthly files, with no external API, frame or redirect. The calendar follows the General Roman ordinary form. It does not implement Indian diocesan transfers, every Mass option, response refrains, acclamations or the official Indian lectionary. The reader shows the first alternative and whole verses for personal prayer. Compare special celebrations with your local ordo before publication. No generative text is substituted for Scripture.
 
-Coverage runs from 1 December 2026 through 31 December 2027. Extend before January 2028. Calendar source and MIT credit are in scripture-data/LICENSE.txt. Download general-roman year JSON from https://github.com/igorlaguiar/ambo-liturgical-calendars/tree/main/data/v1/ordinary/general-roman when available. Use the public-domain Catholic edition at https://ebible.org/Scriptures/eng-web-c_vpl.zip and extract the VPL text. Run python tools/readings.py eng-web-c_vpl.txt 2028.json and review all new citations, especially chapter boundaries, optional readings and verse numbering. Update the date range and message in readings.js. Keep the translation and license notices.
+The site includes December 2026 through December 2027. The daily readings workflow checks the Ambo General Roman calendar and eBible WEB Catholic edition at 02:34 UTC. It aims to cover the end of next year and also looks one year further ahead. Existing verified months survive missing sources. Only uninterrupted months are exposed by ministry-readings/range.json. Check the Actions log for unavailable years, unsupported citations or a coverage shortfall. After fixing mappings in tools/readings.py, rerun the workflow. Preserve attribution in scripture-data/LICENSE.txt.
 
 ## Search and migration
 
@@ -29,4 +29,4 @@ The GA4 measurement ID is configured in visitor.js. The tag is only loaded after
 
 ## Catholic news
 
-The headlines workflow polls Vatican News twice an hour and writes only changed data to the ministry-headlines branch. The first run starts when the workflow reaches master. Check Actions after merging and use Run workflow to retry. Keep repository Actions enabled. Visitors receive only dated links from the last 72 hours. If there are no fresh headlines, the announcement remains and the Catholic News button links to the source.
+The headlines workflow polls nine publishers twice an hour. Each page visit, news dialog opening and return to the tab requests an uncached copy of the latest published list. The local seen history prevents repeats within the seven-day window.
