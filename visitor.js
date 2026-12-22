@@ -10,9 +10,12 @@ function tell(text){
  const msg=one('#message');msg.textContent=text;
  clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',4500);
 }
+const sizes=['50','75','90','100','112','125','150','200'];
+const scaleMenu=one('#scale');
+scaleMenu.replaceChildren(...sizes.map(v=>new Option(v+'%',v)));
 const prefs=['contrast','space','plain','links','still'];
 function applyReading(settings){
- const size=['100','112','125','150','200'].includes(settings?.scale)?settings.scale:'100';
+ const size=sizes.includes(settings?.scale)?settings.scale:'100';
  root.style.fontSize=size+'%';one('#scale').value=size;
  root.classList.toggle('large',Number(size)>112);
  for(const id of prefs){
@@ -32,8 +35,8 @@ one('#resetAccess').onclick=()=>{applyReading(null);saveReading()};
 const notice=one('#notice'), privacy=one('#privacy');
 const valid=s=>typeof s?.media==='boolean'&&typeof s?.fonts==='boolean';
 let choice=null, panelFromBanner=false;
-// Set the GA4 web measurement ID here only after approval. Empty means no Google tag.
-const measurementId='';
+// GA4 only loads after a separate visitor consent choice.
+const measurementId='G-218VDZ25WW';
 const stats=one('#allowStats');
 const configured=/^G-[A-Z0-9]{6,16}$/.test(measurementId)&&!!stats;
 let loaded=false,enabled=false;
@@ -171,6 +174,226 @@ function openPanel(id){
  panel.showModal();panel.scrollTop=0;
  if(id==='finder')query.focus();
 }
+
+// The directory remains linkable. Ordinary Menu clicks stay on this document.
+const menu=document.createElement('dialog');
+menu.id='siteMenu';
+menu.setAttribute('aria-labelledby','menuHeading');
+menu.innerHTML=`
+ <div class="menu-head">
+  <div class="row"><div><span class="kicker">Shine Ministry</span><h2 id="menuHeading">Explore</h2></div>
+  <button type="button" class="dismiss" aria-label="Close menu" autofocus>×</button></div>
+  <input type="search" id="menuFilter" aria-label="Search the ministry menu" placeholder="Search prayers, readings and more" autocomplete="off">
+ </div>
+ <nav id="menuItems" aria-label="Ministry pages"></nav>
+ <p role="status" id="noMenuResults" hidden>No matches. Try another word.</p>`;
+document.body.append(menu);
+const filter=one('#menuFilter'),items=one('#menuItems'),trigger=one('header .menu');
+const groups=new Map();
+const shortcuts=[['Home','/','Start here'],['Daily Mass readings','/readings','Start here'],['Prayer Room','/prayer-room','Start here'],['Holy Rosary','/rosary','Start here']];
+const added=new Set();
+for(const [title,url,group] of [...shortcuts,...pages]){
+ if(added.has(url))continue;
+ added.add(url);
+ if(!groups.has(group)){
+  const section=document.createElement('section'),heading=document.createElement('h3');
+  heading.textContent=group;
+  section.append(heading);items.append(section);groups.set(group,section);
+ }
+ const link=document.createElement('a');
+ link.textContent=title;link.href=url;
+ if(link.origin!==location.origin)link.className='outbound';
+ groups.get(group).append(link);
+}
+function markPage(){
+ for(const link of items.querySelectorAll('a')){
+  const current=link.origin===location.origin&&link.pathname===location.pathname&&link.hash===location.hash;
+  if(current)link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
+ }
+}
+function filterMenu(){
+ const words=filter.value.trim().toLowerCase().split(/\s+/);
+ let found=false;
+ for(const [group,section] of groups){
+  let visible=false;
+  for(const a of section.querySelectorAll('a')){
+   const text=(group+' '+a.textContent).toLowerCase();
+   a.hidden=!words.every(word=>text.includes(word));
+   if(!a.hidden)visible=true;
+  }
+  section.hidden=!visible;
+  if(visible)found=true;
+ }
+ one('#noMenuResults').hidden=found;
+ items.scrollTop=0;
+}
+filter.addEventListener('input',()=>{offset=0;filterMenu()});
+let offset=0,opener=trigger;
+function openMenu(from){
+ opener=from||trigger;
+ markPage();
+ menu.showModal();
+ trigger.setAttribute('aria-expanded','true');
+ items.scrollTop=offset;
+}
+menu.addEventListener('close',()=>{
+
+ trigger.setAttribute('aria-expanded','false');
+ if(document.activeElement===document.body)opener.focus({preventScroll:true});
+});
+items.addEventListener('scroll',()=>{if(menu.open)offset=items.scrollTop});
+
+menu.addEventListener('click',e=>{
+ if(e.target===menu){
+  const r=menu.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();
+ }
+});
+trigger.onclick=()=>openMenu(trigger);
+for(const a of all('a[href="/sitemap"]')){
+ a.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();
+  const panel=a.closest('dialog');
+  if(panel)panel.close();
+  openMenu(panel?trigger:a);
+ });
+}
+
+// Store only view state on the current history entry. Never copy forms or page HTML.
+const panels=all('main details');
+const directory=one('#search');
+function remember(){
+ const point={y:scrollY,menu:menu.open,offset:menu.open?items.scrollTop:offset,
+  filter:filter.value,focus:items.contains(document.activeElement)?document.activeElement.getAttribute('href'):null,
+  open:panels.flatMap((p,i)=>p.open?[i]:[]),directory:directory?.value,
+  finder:one('#finder').open,query:query.value,results:one('#results').scrollTop,
+  day:one('#readingDate')?.value,candle:one('#light')?.getAttribute('aria-pressed')==='true'};
+ try{history.replaceState({...history.state,shineView:point},'')}catch{}
+}
+function restore(point){
+ if(!point)return;
+ panels.forEach((p,i)=>p.open=point.open.includes(i));
+ if(directory){directory.value=point.directory||'';directory.dispatchEvent(new Event('input'))}
+ if(point.candle&&one('#light')?.getAttribute('aria-pressed')==='false')one('#light').click();
+ filter.value=point.filter;filterMenu();offset=point.offset;
+ const position=()=>window.scrollTo({top:point.y,behavior:'instant'});
+ position();
+ if(point.menu){
+  if(!menu.open)openMenu(trigger);
+  const target=[...items.querySelectorAll('a')].find(a=>a.getAttribute('href')===point.focus);
+  target?.focus({preventScroll:true});
+  items.scrollTop=point.offset;
+ }else if(point.finder&&!one('#finder').open){
+  openPanel('finder');query.value=point.query;search();one('#results').scrollTop=point.results;
+ }
+ if(point.day&&one('#readingDate')&&!one('#passages section'))document.addEventListener('shine-readings-ready',position,{once:true});
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('download'))return;
+ remember();
+ if((menu.contains(a)||one('#finder').contains(a))&&a.origin===location.origin&&a.pathname===location.pathname&&a.search===location.search){
+  if(menu.open)menu.close();
+  if(one('#finder').open)one('#finder').close();
+  if(a.hash===location.hash)e.preventDefault();
+ }
+});
+window.addEventListener('pagehide',remember);
+window.addEventListener('popstate',e=>{
+ if(e.state?.shineView)requestAnimationFrame(()=>restore(e.state.shineView));
+ else if(menu.open)menu.close();
+});
+// The site announcement stays available if the news source is offline.
+function addNews(){
+ const announcement='Welcome to the newly renovated Shine Ministry website!';
+ const source='https://www.vaticannews.va/en.html';
+ const feed='https://raw.githubusercontent.com/shineministry/beta-sm-web/ministry-headlines/headlines.json';
+ const banner=document.createElement('aside');
+ banner.className='ministry-news';
+ banner.setAttribute('aria-label','Announcements and Catholic news');
+ banner.innerHTML=`
+  <div class="wrap news-row">
+   <button type="button" class="news-open" aria-haspopup="dialog" aria-controls="newsDialog">Catholic News <span aria-hidden="true">↗</span></button>
+   <div class="news-window" aria-hidden="true"><div class="news-strip"></div></div>
+   <button type="button" class="news-pause">Pause</button>
+  </div>`;
+ const dialog=document.createElement('dialog');
+ dialog.id='newsDialog';
+ dialog.setAttribute('aria-labelledby','newsTitle');
+ dialog.innerHTML=`<div class="row"><h2 id="newsTitle">Catholic News</h2><button class="dismiss" type="button" aria-label="Close headlines">×</button></div>
+ <p></p><ol></ol><a class="news-source" target="_blank" rel="noopener noreferrer">Latest from Vatican News ↗</a>`;
+ dialog.querySelector('p').textContent=announcement;
+ dialog.querySelector('.news-source').href=source;
+ const strip=banner.querySelector('.news-strip'),pause=banner.querySelector('.news-pause');
+ const open=banner.querySelector('.news-open');
+ open.setAttribute('aria-label','Catholic News · Read announcements and headlines');
+ open.onclick=()=>dialog.showModal();
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ one('header').before(banner);
+ document.body.append(dialog);
+ let paused=false,stories=[],last='',busy=false;
+ function setPause(value){
+  paused=value;
+  banner.classList.toggle('paused',paused);
+  pause.textContent=paused?'Play':'Pause';
+  pause.setAttribute('aria-label',paused?'Play news ticker':'Pause news ticker');
+ }
+ setPause(false);
+ pause.onclick=()=>setPause(!paused);
+ function valid(x){
+  if(typeof x?.title!=='string'||!x.title.trim()||x.title.length>220||typeof x.url!=='string')return false;
+  try{
+   const url=new URL(x.url),age=Date.now()-Date.parse(x.date);
+   return url.origin==='https://www.vaticannews.va'&&url.pathname.startsWith('/en/')&&age>=-600000&&age<259200000;
+  }catch{return false}
+ }
+ function draw(){
+  if(paused||dialog.open)return;
+  const fresh=stories.filter(valid).slice(0,6);
+  const key=JSON.stringify(fresh);
+  if(last===key)return;
+  last=key;
+  const list=dialog.querySelector('ol');
+  list.replaceChildren();
+  const line=document.createElement('span');
+  line.textContent=announcement;
+  strip.replaceChildren(line);
+  function append(text){
+   const el=document.createElement('span');el.textContent=text;strip.append(el);
+  }
+  for(const story of fresh){
+   const link=document.createElement('a'),item=document.createElement('li'),date=document.createElement('small');
+   date.textContent=new Date(story.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · Vatican News';
+   link.textContent=story.title;link.href=story.url;link.target='_blank';link.rel='noopener noreferrer';
+   item.append(date,link);list.append(item);append(story.title);
+  }
+  if(!fresh.length)append('Open Catholic News for the latest stories from the Vatican.');
+  else append('Source · Vatican News');
+  for(const node of [...strip.children])strip.append(node.cloneNode(true));
+  strip.style.setProperty('--news-time',Math.max(18,strip.textContent.length/10)+'s');
+ }
+ async function refresh(){
+  if(busy||document.hidden)return;
+  busy=true;
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
+  try{
+   const response=await fetch(feed,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+   if(!response.ok)return;
+   const data=await response.json();
+   if(Array.isArray(data)&&data.some(valid))stories=data;
+  }catch{}finally{clearTimeout(timeout);busy=false;draw()}
+ }
+ dialog.addEventListener('close',draw);
+ pause.addEventListener('click',draw);
+ draw();refresh();
+ setInterval(refresh,30*60*1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+}
+addNews();
+restore(history.state?.shineView);
+
 for(const b of all('[data-open]')){b.hidden=false;b.onclick=()=>openPanel(b.dataset.open)}
 for(const b of all('.dismiss'))b.onclick=()=>b.closest('dialog').close();
 document.addEventListener('keydown',e=>{
@@ -184,7 +407,7 @@ one('#copyPage').onclick=async()=>{
  try{await navigator.clipboard.writeText(url);tell('Page link copied.')}
  catch{window.prompt('Copy this link',url)}
 };
-for(const [id,src] of [['#encounter','/encounter.js'],['#readingDate','/readings.js']]){
+for(const [id,src] of [['#encounter','/encounter.js'],['#readingDate','/readings.js?v=2']]){
  if(one(id)){const script=document.createElement('script');script.src=src;document.head.append(script)}
 }
 if(one('#mystery')){

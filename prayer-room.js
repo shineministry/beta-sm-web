@@ -40,8 +40,15 @@
  const readings=['Luke 10:25–37 · The good Samaritan','Mark 4:35–41 · Jesus calms the storm','Luke 15:11–32 · The lost son','John 15:1–11 · The true vine','Luke 1:39–56 · The Visitation','Matthew 5:1–12 · The Beatitudes','John 20:11–18 · Mary Magdalene at the tomb'];
  const passage=readings[dateIndex%readings.length];
  const lectio=[['Read',passage+'. Open the passage in your Bible. Read it slowly twice. Pause at a word or phrase that draws your attention.'],['Reflect','Return to the phrase you noticed. Which person or moment in your life comes to mind?'],['Pray','Speak to Jesus about what you heard. Offer a word of thanks, a question or a request for help.'],['Rest','Sit in silence in God’s presence. When you are ready, choose one way to live this passage today.']];
+ const savedRoom=history.state?.shineRoom;
+ if(savedRoom){
+  $('cycle').value=savedRoom.cycle;
+  $('novenaSelect').selectedIndex=savedRoom.novena;
+  $('length').value=savedRoom.minutes;
+ }
  const guides={rosary:rosary(),mercy:mercy(),examen,lectio};
  const positions={rosary:0,mercy:0,examen:0,lectio:0};
+ if(savedRoom)Object.assign(positions,savedRoom.positions);
  let active;
  function draw(){
   const list=guides[active],pos=positions[active],step=list[pos],done=!step;
@@ -104,7 +111,18 @@
  };
  $('timerReset').onclick=reset;$('length').onchange=reset;document.addEventListener('visibilitychange',tick);reset();
  const actions=['Call someone who has been spending time alone. Listen without rushing to offer advice.','Set aside a meal or groceries for a neighbour who could use them.','Take a moment to pray by name for someone who has hurt you.','Write a short note of thanks to someone whose work often goes unnoticed.','Offer to help someone with a task they find difficult.','Choose a warm item of clothing in good condition and give it to a local collection.','Pray for someone who has died and reach out to a person who misses them.','Invite someone who feels left out to join you at a meal.','Let a small irritation pass today without a harsh reply.','Spend a few minutes helping a younger person learn something new.','Ask someone caring for a loved one what practical help they need this week.','Offer a sincere apology for a moment when you spoke impatiently.'];
- let action=dateIndex%actions.length;
+ if(savedRoom){
+  remaining=savedRoom.remaining;deadline=savedRoom.deadline;
+  if(deadline){interval=setInterval(tick,250);tick()}
+  renderClock();
+ }
+ let action=savedRoom?.action??dateIndex%actions.length;
+ function saveRoom(){
+  const shineRoom={positions,action,cycle:$('cycle').value,novena:$('novenaSelect').selectedIndex,minutes:$('length').value,remaining,deadline};
+  try{history.replaceState({...history.state,shineRoom},'')}catch{}
+ }
+ document.addEventListener('click',e=>{if(e.target.closest('a[href]'))saveRoom()});
+ window.addEventListener('pagehide',saveRoom);
  $('kindText').textContent=actions[action];$('otherKind').onclick=()=>{$('kindText').textContent=actions[++action%actions.length]};
  function choose(){
   const selection=location.hash.slice(1);

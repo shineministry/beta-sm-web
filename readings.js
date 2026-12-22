@@ -67,5 +67,7 @@
  function rollover(){if(follow&&!document.hidden&&date.value!==today())show(today())}
  document.addEventListener('visibilitychange',rollover);
  setInterval(rollover,60000);
- show(today());
+ const previous=history.state?.shineView?.day;
+ follow=!previous||previous===today();
+ show(previous||today()).then(()=>document.dispatchEvent(new Event('shine-readings-ready')));
 })();
