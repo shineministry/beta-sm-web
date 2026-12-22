@@ -13,9 +13,11 @@ if(field){
  field.addEventListener('input',filter);filter();
 }
 if($('.tools')){
- let size=100;
+ let size=history.state?.shineSize||100;
+ if(size!==100)$('.reading').style.fontSize=1.18*size/100+'rem';
  for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>{
   size=Math.min(160,Math.max(85,size+Number(b.dataset.step)));
+  try{history.replaceState({...history.state,shineSize:size},'')}catch{}
   $('.reading').style.fontSize=1.18*size/100+'rem';
  };
  $('#print').onclick=()=>window.print();

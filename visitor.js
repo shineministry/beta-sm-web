@@ -171,6 +171,139 @@ function openPanel(id){
  panel.showModal();panel.scrollTop=0;
  if(id==='finder')query.focus();
 }
+
+// The directory remains linkable. Ordinary Menu clicks stay on this document.
+const menu=document.createElement('dialog');
+menu.id='siteMenu';
+menu.setAttribute('aria-labelledby','menuHeading');
+menu.innerHTML=`
+ <div class="menu-head">
+  <div class="row"><div><span class="kicker">Shine Ministry</span><h2 id="menuHeading">Explore</h2></div>
+  <button type="button" class="dismiss" aria-label="Close menu" autofocus>×</button></div>
+  <input type="search" id="menuFilter" aria-label="Search the ministry menu" placeholder="Search prayers, readings and more" autocomplete="off">
+ </div>
+ <nav id="menuItems" aria-label="Ministry pages"></nav>
+ <p role="status" id="noMenuResults" hidden>No matches. Try another word.</p>`;
+document.body.append(menu);
+const filter=one('#menuFilter'),items=one('#menuItems'),trigger=one('header .menu');
+const groups=new Map();
+const shortcuts=[['Home','/','Start here'],['Daily Mass readings','/readings','Start here'],['Prayer Room','/prayer-room','Start here'],['Holy Rosary','/rosary','Start here']];
+const added=new Set();
+for(const [title,url,group] of [...shortcuts,...pages]){
+ if(added.has(url))continue;
+ added.add(url);
+ if(!groups.has(group)){
+  const section=document.createElement('section'),heading=document.createElement('h3');
+  heading.textContent=group;
+  section.append(heading);items.append(section);groups.set(group,section);
+ }
+ const link=document.createElement('a');
+ link.textContent=title;link.href=url;
+ if(link.origin!==location.origin)link.className='outbound';
+ groups.get(group).append(link);
+}
+function markPage(){
+ for(const link of items.querySelectorAll('a')){
+  const current=link.origin===location.origin&&link.pathname===location.pathname&&link.hash===location.hash;
+  if(current)link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
+ }
+}
+function filterMenu(){
+ const words=filter.value.trim().toLowerCase().split(/\s+/);
+ let found=false;
+ for(const [group,section] of groups){
+  let visible=false;
+  for(const a of section.querySelectorAll('a')){
+   const text=(group+' '+a.textContent).toLowerCase();
+   a.hidden=!words.every(word=>text.includes(word));
+   if(!a.hidden)visible=true;
+  }
+  section.hidden=!visible;
+  if(visible)found=true;
+ }
+ one('#noMenuResults').hidden=found;
+ items.scrollTop=0;
+}
+filter.addEventListener('input',()=>{offset=0;filterMenu()});
+let offset=0,opener=trigger;
+function openMenu(from){
+ opener=from||trigger;
+ markPage();
+ menu.showModal();
+ trigger.setAttribute('aria-expanded','true');
+ items.scrollTop=offset;
+}
+menu.addEventListener('close',()=>{
+
+ trigger.setAttribute('aria-expanded','false');
+ if(document.activeElement===document.body)opener.focus({preventScroll:true});
+});
+items.addEventListener('scroll',()=>{if(menu.open)offset=items.scrollTop});
+
+menu.addEventListener('click',e=>{
+ if(e.target===menu){
+  const r=menu.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();
+ }
+});
+trigger.onclick=()=>openMenu(trigger);
+for(const a of all('a[href="/sitemap"]')){
+ a.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();
+  const panel=a.closest('dialog');
+  if(panel)panel.close();
+  openMenu(panel?trigger:a);
+ });
+}
+
+// Store only view state on the current history entry. Never copy forms or page HTML.
+const panels=all('main details');
+const directory=one('#search');
+function remember(){
+ const point={y:scrollY,menu:menu.open,offset:menu.open?items.scrollTop:offset,
+  filter:filter.value,focus:items.contains(document.activeElement)?document.activeElement.getAttribute('href'):null,
+  open:panels.flatMap((p,i)=>p.open?[i]:[]),directory:directory?.value,
+  finder:one('#finder').open,query:query.value,results:one('#results').scrollTop,
+  day:one('#readingDate')?.value,candle:one('#light')?.getAttribute('aria-pressed')==='true'};
+ try{history.replaceState({...history.state,shineView:point},'')}catch{}
+}
+function restore(point){
+ if(!point)return;
+ panels.forEach((p,i)=>p.open=point.open.includes(i));
+ if(directory){directory.value=point.directory||'';directory.dispatchEvent(new Event('input'))}
+ if(point.candle&&one('#light')?.getAttribute('aria-pressed')==='false')one('#light').click();
+ filter.value=point.filter;filterMenu();offset=point.offset;
+ const position=()=>window.scrollTo({top:point.y,behavior:'instant'});
+ position();
+ if(point.menu){
+  if(!menu.open)openMenu(trigger);
+  const target=[...items.querySelectorAll('a')].find(a=>a.getAttribute('href')===point.focus);
+  target?.focus({preventScroll:true});
+  items.scrollTop=point.offset;
+ }else if(point.finder&&!one('#finder').open){
+  openPanel('finder');query.value=point.query;search();one('#results').scrollTop=point.results;
+ }
+ if(point.day&&one('#readingDate')&&!one('#passages section'))document.addEventListener('shine-readings-ready',position,{once:true});
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('download'))return;
+ remember();
+ if((menu.contains(a)||one('#finder').contains(a))&&a.origin===location.origin&&a.pathname===location.pathname&&a.search===location.search){
+  if(menu.open)menu.close();
+  if(one('#finder').open)one('#finder').close();
+  if(a.hash===location.hash)e.preventDefault();
+ }
+});
+window.addEventListener('pagehide',remember);
+window.addEventListener('popstate',e=>{
+ if(e.state?.shineView)requestAnimationFrame(()=>restore(e.state.shineView));
+ else if(menu.open)menu.close();
+});
+restore(history.state?.shineView);
+
 for(const b of all('[data-open]')){b.hidden=false;b.onclick=()=>openPanel(b.dataset.open)}
 for(const b of all('.dismiss'))b.onclick=()=>b.closest('dialog').close();
 document.addEventListener('keydown',e=>{
@@ -184,7 +317,7 @@ one('#copyPage').onclick=async()=>{
  try{await navigator.clipboard.writeText(url);tell('Page link copied.')}
  catch{window.prompt('Copy this link',url)}
 };
-for(const [id,src] of [['#encounter','/encounter.js'],['#readingDate','/readings.js']]){
+for(const [id,src] of [['#encounter','/encounter.js'],['#readingDate','/readings.js?v=2']]){
  if(one(id)){const script=document.createElement('script');script.src=src;document.head.append(script)}
 }
 if(one('#mystery')){
