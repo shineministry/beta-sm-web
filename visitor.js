@@ -323,7 +323,6 @@ window.addEventListener('popstate',e=>{
 // The site announcement stays available if the news source is offline.
 function addNews(){
  const announcement='Welcome to the newly renovated Shine Ministry website!';
- const source='https://www.vaticannews.va/en.html';
  const feed='https://raw.githubusercontent.com/shineministry/beta-sm-web/ministry-headlines/headlines.json';
  const banner=document.createElement('aside');
  banner.className='ministry-news';
@@ -338,9 +337,8 @@ function addNews(){
  dialog.id='newsDialog';
  dialog.setAttribute('aria-labelledby','newsTitle');
  dialog.innerHTML=`<div class="row"><h2 id="newsTitle">Catholic News</h2><button class="dismiss" type="button" aria-label="Close headlines">×</button></div>
- <p></p><ol></ol><a class="news-source" target="_blank" rel="noopener noreferrer">Latest from Vatican News ↗</a>`;
+ <p></p><ol></ol><small>Headlines from the past seven days · Open a story to visit its publisher.</small>`;
  dialog.querySelector('p').textContent=announcement;
- dialog.querySelector('.news-source').href=source;
  const strip=banner.querySelector('.news-strip'),pause=banner.querySelector('.news-pause');
  const open=banner.querySelector('.news-open');
  open.setAttribute('aria-label','Catholic News · Read announcements and headlines');
@@ -350,19 +348,76 @@ function addNews(){
  banner.style.display='none';
  one('header').before(banner);
  document.body.append(dialog);
- let queue=[announcement],position=0;
- function showStory(){
+ const publishers=new Map([["vaticannews.va","Vatican News"],["indiancatholicmatters.org","Indian Catholic Matters"],["catholicoutlook.org","Catholic Outlook"],["catholicreview.org","Catholic Review"],["irishcatholic.com","The Irish Catholic"],["scross.co.za","The Southern Cross"],["catholicweekly.com.au","The Catholic Weekly"],["cruxnow.com","Crux"],["catholicradionetwork.org","Catholic Radio Network"]]);
+ const week=7*86400000,historyKey='shine.headlines.v2';
+ let stories=[],busy=false,paused=false,active=false,memory=[];
+ function historyItems(){
+  let records=read(historyKey);
+  if(!Array.isArray(records)){
+   try{records=JSON.parse(sessionStorage.getItem(historyKey))}catch{}
+  }
+  return (Array.isArray(records)?records:memory).filter(x=>x&&x.until>Date.now());
+ }
+ function remember(records){
+  memory=records.slice(-1000);
+  if(!write(historyKey,memory)){
+   try{sessionStorage.setItem(historyKey,JSON.stringify(memory))}catch{}
+  }
+ }
+ function storyOf(x){
+  if(typeof x?.title!=='string'||!x.title.trim()||x.title.length>220||typeof x.url!=='string')return;
+  try{
+   const url=new URL(x.url),time=Date.parse(x.date);
+   const domain=url.hostname.replace(/^www\./,''),source=publishers.get(domain);
+   if(!source||url.protocol!=='https:'||url.port||url.username||url.password||url.pathname==='/'||
+     (source==='Vatican News'&&!url.pathname.startsWith('/en/'))||
+     !Number.isFinite(time)||time<=Date.now()-week||time>Date.now()+600000)return;
+   const title=x.title.trim(),key=title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+   const path=domain+url.pathname.replace(/\/+$/,'');
+   if(key)return {title,key,path,url:url.href,source,time};
+  }catch{}
+ }
+ function available(){
+  const titles=new Set(),paths=new Set();
+  return stories.filter(s=>{
+   if(s.time<=Date.now()-week||titles.has(s.key)||paths.has(s.path))return false;
+   titles.add(s.key);paths.add(s.path);return true;
+  });
+ }
+ function draw(){
+  const list=dialog.querySelector('ol');
+  list.replaceChildren();
+  for(const story of available()){
+   const link=document.createElement('a'),item=document.createElement('li'),date=document.createElement('small');
+   date.textContent=new Date(story.time).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+story.source;
+   link.textContent=story.title;link.href=story.url;link.target='_blank';link.rel='noopener noreferrer';
+   item.append(date,link);list.append(item);
+  }
+ }
+ function next(){
+  if(active||paused||dialog.open||document.hidden)return;
+  const seen=historyItems(),fresh=available();
+  const unseen=fresh.filter(s=>!seen.some(x=>x.key===s.key||x.path===s.path));
+  const story=unseen.find(s=>s.source!==seen[seen.length-1]?.source)||unseen[0];
+  if(!story){
+   remember(seen);
+   strip.textContent=fresh.length?'You’re up to date. Open Catholic News to read all stories.':announcement;
+   pause.hidden=true;
+   return;
+  }
+  remember([...seen,{key:story.key,path:story.path,source:story.source,until:story.time+week}]);
+  active=true;
+  pause.hidden=false;setPause(false);
   const item=document.createElement('span');
-  item.textContent=queue[position];
+  const date=new Date(story.time).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  item.textContent=story.title+' · '+story.source+' · '+date;
   strip.replaceChildren(item);
   item.style.setProperty('--news-time',Math.max(7,item.offsetWidth/58)+'s');
  }
  strip.addEventListener('animationend',event=>{
-  if(event.animationName!=='ministry-story')return;
-  position=(position+1)%queue.length;
-  showStory();
+  if(event.animationName!=='ministry-story'||event.target!==strip.firstChild)return;
+  active=false;next();
  });
- let paused=false,stories=[],last='',busy=false;
  function setPause(value){
   paused=value;
   banner.classList.toggle('paused',paused);
@@ -370,33 +425,7 @@ function addNews(){
   pause.setAttribute('aria-label',paused?'Play news ticker':'Pause news ticker');
  }
  setPause(false);
- pause.onclick=()=>setPause(!paused);
- function valid(x){
-  if(typeof x?.title!=='string'||!x.title.trim()||x.title.length>220||typeof x.url!=='string')return false;
-  try{
-   const url=new URL(x.url),age=Date.now()-Date.parse(x.date);
-   return url.origin==='https://www.vaticannews.va'&&url.pathname.startsWith('/en/')&&age>=-600000&&age<259200000;
-  }catch{return false}
- }
- function draw(){
-  if(paused||dialog.open)return;
-  const fresh=stories.filter(valid).slice(0,6);
-  const key=JSON.stringify(fresh);
-  if(last===key)return;
-  last=key;
-  const list=dialog.querySelector('ol');
-  list.replaceChildren();
-  const next=[announcement];
-  for(const story of fresh){
-   const link=document.createElement('a'),item=document.createElement('li'),date=document.createElement('small');
-   date.textContent=new Date(story.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · Vatican News';
-   link.textContent=story.title;link.href=story.url;link.target='_blank';link.rel='noopener noreferrer';
-   item.append(date,link);list.append(item);next.push(story.title+'  ·  Vatican News');
-  }
-  if(!fresh.length)next.push('Open Catholic News for the latest stories from the Vatican.');
-  queue=next;
-  if(!strip.firstChild)showStory();
- }
+ pause.onclick=()=>{setPause(!paused);next()};
  async function refresh(){
   if(busy||document.hidden)return;
   busy=true;
@@ -405,14 +434,22 @@ function addNews(){
    const response=await fetch(feed,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
    if(!response.ok)return;
    const data=await response.json();
-   if(Array.isArray(data)&&data.some(valid))stories=data;
-  }catch{}finally{clearTimeout(timeout);busy=false;draw()}
+   if(Array.isArray(data)){
+    const found=data.map(storyOf).filter(Boolean);
+    if(found.length)stories=found;
+   }
+  }catch{}finally{clearTimeout(timeout);busy=false;if(!dialog.open)draw();next()}
  }
- dialog.addEventListener('close',draw);
- pause.addEventListener('click',draw);
- draw();refresh();
+ dialog.addEventListener('close',()=>{draw();next()});
+ window.addEventListener('pageshow',e=>{
+  if(e.persisted){active=false;setPause(false);next();refresh()}
+ });
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){if(!stories.length)refresh();else next()}
+ });
+ strip.textContent='Catholic news from around the world';
+ refresh();
  setInterval(refresh,30*60*1000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 }
 addNews();
 // Keep anchor links and keyboard navigation below the actual height of all three rows.
