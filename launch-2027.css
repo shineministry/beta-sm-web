@@ -84,3 +84,25 @@
 @keyframes shine-greeting {0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
 @keyframes shine-emerge {from{opacity:0}}
 @keyframes shine-rule {from{transform:scaleX(0)}}
+
+#launch-film{border-top:1px solid #e5c68855;padding:2rem 0 1rem;margin:1.75rem auto 0}
+#launch-film>p{font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+#launch-film h2,#launch-finale h2{color:inherit;font:normal clamp(1.7rem,4vw,3rem)/1.13 Georgia,serif;margin:.5em auto}
+#launch-film video{display:block;width:min(100%,850px);aspect-ratio:16/9;background:#071528;margin:1.5rem auto;border-radius:14px;box-shadow:0 0 0 1px #e5c68888,0 12px 45px #02091680}
+@media(max-width:760px) and (orientation:portrait){#launch-film video{width:min(94%,42svh);aspect-ratio:9/16}}
+#launch-film details{max-width:56ch;margin:auto;text-align:left}
+#launch-film summary{cursor:pointer;color:var(--brass);text-align:center}
+#launch-film details p{margin:1em auto}
+html:has(#launch-finale[open]){overflow:hidden}
+#launch-finale{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;color:#fffbef;background:radial-gradient(ellipse,#1c4560,#061428);text-align:center}
+#launch-finale[open]{display:grid;place-items:center}
+#launch-finale video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#launch-finale [hidden]{display:none!important}
+#launch-finale button{cursor:pointer;padding:.75em 1.15em;border-radius:2em;border:1px solid #f5d399;color:white;background:#0b223c;margin:.35rem}
+#launch-finale .enter-now{position:absolute;z-index:2;right:2%;top:calc(10px + env(safe-area-inset-top))}
+#launch-finale i{position:absolute;pointer-events:none;color:#ffdf95;opacity:0;font:normal 1.7rem Georgia;animation:launch-glint 1.45s ease both}
+@keyframes launch-glint{0%{opacity:0;transform:translateY(2em) scale(.3)}35%{opacity:1}100%{opacity:0;transform:translateY(-3em) rotate(90deg)}}
+.film-finish{width:min(92%,660px);padding:2rem 0}
+.film-finish img{width:min(133px,22vh);border-radius:50%;background:white;padding:2.2%;border:3px solid #f5d399}
+.film-finish p{margin:1rem auto 2rem}
+#launch-finale .film-finish button:first-of-type{background:#f5d399;color:#091f32}
