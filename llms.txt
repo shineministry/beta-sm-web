@@ -1,0 +1,13 @@
+# Shine Catholic Media Ministry
+
+> Catholic prayers, Scripture and devotional resources from India.
+
+## Resources
+
+- [About the ministry](https://beta.www.shine-ministry.com/about)
+- [Daily Mass readings](https://beta.www.shine-ministry.com/readings)
+- [Prayer Room](https://beta.www.shine-ministry.com/prayer-room)
+- [Holy Rosary](https://beta.www.shine-ministry.com/rosary)
+- [Novenas](https://beta.www.shine-ministry.com/novena)
+- [Scripture reflections](https://beta.www.shine-ministry.com/encounter)
+- [Complete directory](https://beta.www.shine-ministry.com/sitemap)
