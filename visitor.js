@@ -400,6 +400,14 @@ function addNews(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 }
 addNews();
+// Keep anchor links and keyboard navigation below the actual height of all three rows.
+const bars=one('.site-bars');
+if(bars){
+ const measure=()=>root.style.setProperty('--bars-height',bars.offsetHeight+'px');
+ measure();
+ if(window.ResizeObserver)new ResizeObserver(measure).observe(bars);
+ else window.addEventListener('resize',measure);
+}
 restore(history.state?.shineView);
 
 for(const b of all('[data-open]')){b.hidden=false;b.onclick=()=>openPanel(b.dataset.open)}

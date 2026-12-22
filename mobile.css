@@ -92,7 +92,7 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
  .paper{padding:1rem .85rem}
  .verse-line{min-height:2.4em}
 }
-@media screen and (min-width:761px) and (max-width:1050px){
+@media screen and (min-width:761px){
  .phone-links{display:flex;justify-content:center;gap:2rem;background:var(--ink)}
  .large .phone-links{display:grid;grid-template-columns:1fr 1fr;gap:0}
  .large nav.phone-links>a{display:flex;justify-content:center}
@@ -100,3 +100,13 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
  body nav.phone-links>a[aria-current]{color:#ffe0a2;box-shadow:inset 0 -3px #e5c688}
 }
 @media print{.phone-links,#ministry-sponsor{display:none!important}}
+
+/* The ticker is inserted before the header inside this shared sticky container. */
+@media screen{
+ .site-bars{position:sticky;top:0;z-index:5;background:white}
+ .site-bars header{position:static}
+ html:root{scroll-padding-top:calc(var(--bars-height, 170px) + 8px)}
+ body :focus-visible{scroll-margin-top:0}
+ .site-bars nav.phone-links>a{color:white;text-decoration:none}
+ .site-bars nav.phone-links>a:focus-visible{outline-offset:-3px}
+}
