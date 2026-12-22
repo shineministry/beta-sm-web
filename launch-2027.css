@@ -50,3 +50,34 @@
 @media(forced-colors:active){#launch .dawn-art{display:none}}
 #launch .dawn-emblem svg{height:auto;aspect-ratio:1}
 @media(max-width:350px){#launch .dawn-clock small{font-size:.54rem;letter-spacing:0}#launch .dawn-date span{display:none}#launch .dawn-date time{display:block}}
+
+/* A decorative greeting. Navigation and focus remain available throughout. */
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+ html:not(.use-still):not(.use-contrast) .shine-welcome[hidden] {
+  position:fixed;inset:0;z-index:1000;pointer-events:auto;user-select:none;
+  display:grid!important;place-items:center;align-content:center;text-align:center;
+  background:radial-gradient(ellipse at center,#214566 0%,#0a1a31 75%);
+  color:#fffaf0;font:normal clamp(30px,min(7vw,10vh),62px)/1.2 Georgia,serif;
+  opacity:0;animation:shine-greeting 1.65s ease-out both;
+ }
+ .shine-welcome svg {
+  width:min(28vw,28vh,118px);height:auto;color:#f1d59c;
+  animation:shine-emerge .65s ease-out both;
+ }
+ .shine-welcome svg circle:first-child {
+  transform-origin:center;animation:shine-rays 1.6s ease-out both;
+ }
+ .shine-welcome small {
+  margin:clamp(8px,2vh,22px) 0 6px;color:#f1d59c;
+  text-transform:uppercase;font:600 clamp(11px,1.3vw,14px)/1.4 system-ui,sans-serif;
+  letter-spacing:.25em;padding-left:.25em;display:flex;align-items:center;gap:14px;
+ }
+ .shine-welcome small::before,.shine-welcome small::after {
+  content:"";height:1px;width:min(12vw,70px);background:currentColor;
+  animation:shine-rule .6s .12s ease-out both;
+ }
+}
+@keyframes shine-greeting {0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes shine-emerge {from{opacity:0;transform:translateY(8px) scale(.88)}}
+@keyframes shine-rays {from{transform:rotate(-18deg)}}
+@keyframes shine-rule {from{transform:scaleX(0)}}
