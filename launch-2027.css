@@ -60,12 +60,15 @@
   color:#fffaf0;font:normal clamp(30px,min(7vw,10vh),62px)/1.2 Georgia,serif;
   opacity:0;animation:shine-greeting 1.65s ease-out both;
  }
- .shine-welcome svg {
-  width:min(28vw,28vh,118px);height:auto;color:#f1d59c;
+ .shine-welcome .welcome-seal {
+  display:grid;place-items:center;width:min(42vw,35vh,184px);aspect-ratio:1;
+  overflow:hidden;background:white;border-radius:50%;border:2px solid #f1d59c;
+  box-shadow:0 0 0 5px #122f4b,0 0 0 6px #f1d59c99,0 0 42px #f1d59c38;
   animation:shine-emerge .65s ease-out both;
  }
- .shine-welcome svg circle:first-child {
-  transform-origin:center;animation:shine-rays 1.6s ease-out both;
+ .welcome-seal img {
+  display:block;width:85%;aspect-ratio:1;object-fit:cover;object-position:center top;
+  mix-blend-mode:multiply;
  }
  .shine-welcome small {
   margin:clamp(8px,2vh,22px) 0 6px;color:#f1d59c;
@@ -79,5 +82,4 @@
 }
 @keyframes shine-greeting {0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
 @keyframes shine-emerge {from{opacity:0;transform:translateY(8px) scale(.88)}}
-@keyframes shine-rays {from{transform:rotate(-18deg)}}
 @keyframes shine-rule {from{transform:scaleX(0)}}
