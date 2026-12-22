@@ -1,0 +1,77 @@
+.missal{margin:1.3rem auto 3rem;--wine:#842b2c;overflow-wrap:anywhere}
+.mass-band{display:flex;align-items:center;gap:1.6rem;flex-wrap:wrap;padding:.8rem 1.25rem;border-block:2px solid var(--wine);background:linear-gradient(110deg,#ffefbb,#f4e4a6 60%,#fff4d2)}
+.mass-band .liturgy-brand{padding:0;margin:0;border:0}
+.mass-band .liturgy-brand img{width:3.2rem}
+.mass-band #readStatus{font:500 1rem/1.5 system-ui;margin:0}
+#celebration{font:700 1.24rem/1.4 Georgia,serif;color:var(--wine)}
+.mass-layout{display:grid;grid-template-columns:13rem minmax(0,1fr);background:#fff}
+.mass-side{padding:1.6rem 1.2rem;background:#efefeb;border-right:1px solid #d6d5ce;font-size:.95rem}
+.mass-side summary{font-weight:700;cursor:pointer;margin-bottom:.6rem}
+.mass-side a{display:block;color:#544737;padding:.65rem 0;text-decoration:none}
+.mass-side a:hover,.mass-side a[aria-current]{color:var(--wine);text-decoration:underline}
+.mass-side a[aria-current]{font-weight:bold}
+.mass-page{min-width:0;padding:1.6rem clamp(1rem,3vw,3rem) 2rem}
+.mass-heading,.mass-page .date-nav{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.mass-heading{justify-content:space-between}
+.mass-page h1{font:500 clamp(1.7rem,3vw,2.25rem)/1.2 Arial,sans-serif;letter-spacing:normal;margin:0}
+.mass-page .tools{padding:0;margin:0;border:0;gap:.35rem}
+.mass-page .tools button,.mass-page .date-nav .action{margin:0;border-radius:5px;padding:.4rem .65rem;min-height:42px}
+#verseToggle[aria-pressed=true]{color:white;background:#122f4b}
+.mass-page .date-nav{margin:1rem 0 .7rem;font:500 .92rem/1.4 system-ui}
+.mass-page .date-nav input{min-height:42px;width:auto}
+.mass-page .date-nav label{color:var(--wine);font-weight:bold}
+.mass-page .reading{line-height:1.55;color:#231f1c}
+#massSeason{color:var(--wine);font-style:italic;margin:.6rem 0}
+#massIndex{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.7 system-ui}
+.mass-page #passages section{border:0;padding:0;margin:1.55em 0}
+.mass-page #passages section:before{content:"";display:block;width:20%;margin:0 auto 1.35em;border-top:1px solid #a48b61}
+.mass-page #passages h2{display:flex;justify-content:space-between;align-items:baseline;gap:.25em 1em;flex-wrap:wrap;padding:0;border:0;color:inherit;margin:0 0 .85em;font:bold 1.06em/1.35 Georgia,serif}
+.mass-page #passages cite{margin:0 0 0 auto;font:inherit;color:var(--wine);text-align:right}
+.mass-page #passages p{margin:0 0 .65em}
+.mass-page #passages p+p{text-indent:1.3em}
+.mass-page #passages .psalm p{margin:0 0 .32em;padding-left:1.3em;text-indent:-1.3em}
+#passages:not(.numbered) sup{display:none}
+.mass-page .reading-note{margin-top:1.5rem;font: .94rem/1.65 system-ui}
+.use-contrast .missal{--wine:#000}
+.use-contrast .missal :is(.mass-band,.mass-side,.reading){background:white;color:black}
+.use-plain .missal #passages h2{font-family:Arial,sans-serif}
+@media(max-width:859px){
+ .mass-layout{display:block}
+ .mass-side{padding:.75rem 1rem;border:0}
+ .mass-side summary{margin:0}
+ .mass-band{gap:.5rem;padding:.7rem 1rem}
+ .mass-band .liturgy-brand strong{font-size:1.23rem}
+ .mass-band .liturgy-brand img{width:2.4rem}
+ .mass-page{padding:1rem}
+ .missal{margin-top:.65rem}
+}
+@media(max-width:540px){
+ .mass-page .date-nav label{width:auto}
+ .mass-page .date-nav input{flex:1 1 9rem}
+ .mass-page .date-nav .action{padding:.45rem .25rem}
+ .mass-page .tools button{padding:.35rem .45rem}
+}
+@media print{
+ .mass-side,.mass-page .tools,.mass-page .date-nav,#massIndex,#ministry-sponsor{display:none!important}
+ .mass-layout{display:block}
+ .mass-page,.missal{padding:0;margin:0}
+ .mass-page .reading{font-size:12pt!important}
+}
+
+.mass-side #prayerPages{border:0;padding:0;margin:0}
+.mass-side #prayerPages summary{padding:0;border:0}
+@media screen and (max-width:640px){
+ .mass-band .liturgy-brand{display:none}
+ .mass-page .date-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+ .mass-page .date-nav input{grid-column:span 2;width:100%}
+ .mass-page .date-nav .action{white-space:normal;overflow-wrap:anywhere;align-self:stretch}
+ .mass-page .tools{margin:0}
+}
+
+@media screen and (max-width:760px){
+ .mass-page .reading{font-size:1.18rem}
+ .mass-text{font-size:.85em}
+ .mass-page h1{font-size:1.55rem}
+ .mass-band #readStatus{font-size:.93rem}
+ #celebration{font-size:1.1rem}
+}

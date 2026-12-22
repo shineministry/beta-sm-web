@@ -7,6 +7,12 @@
  const local=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
  const today=()=>local(new Date());
  const names={'first-reading':'First reading','second-reading':'Second reading','responsorial-psalm':'Responsorial psalm',gospel:'Gospel',epistle:'Epistle'};
+ const menu=byId('prayerPages'),wide=matchMedia('(min-width: 860px)');
+ const layout=()=>menu.open=wide.matches;
+ layout();
+ wide.addEventListener?.('change',layout);
+ const toggle=byId('verseToggle'),links=byId('massIndex');
+ toggle.onclick=()=>toggle.setAttribute('aria-pressed',String(content.classList.toggle('numbered')));
  const cache=new Map();
  let request=0, follow=true;
  function node(tag,text){
@@ -20,6 +26,9 @@
   byId('previousDay').disabled=!day||day<=start;
   byId('nextDay').disabled=!day||day>=end;
   content.replaceChildren();
+  links.replaceChildren();
+  byId('celebration').textContent='';
+  byId('massSeason').textContent='';
   byId('retryDay').hidden=true;
   if(!day||!date.validity.valid||date.value!==day){
    status.textContent='Choose a date between December 2026 and December 2027.';
@@ -35,18 +44,31 @@
    }
    if(current!==request)return;
    const [title,season,readings]=cache.get(month)[day];
-   status.textContent=new Date(day+'T12:00:00').toLocaleDateString('en-GB',{dateStyle:'full'})+' · '+season;
-   content.append(node('h2',title));
+   status.textContent=new Date(day+'T12:00:00').toLocaleDateString('en-GB',{dateStyle:'full'});
+   byId('celebration').textContent=title;
+   byId('massSeason').textContent=season+' · General Roman Calendar';
    for(const [kind,citation,verses] of readings){
     const name=names[kind]||(kind.includes('psalm')?'Response ':'Reading ')+kind.split('-').pop();
     const section=document.createElement('section');
-    section.append(node('h3',name),node('cite',citation));
+    section.id='mass-'+kind;
+    section.tabIndex=-1;
+    const jump=node('a',name);
+    jump.href='#'+section.id;
+    links.append(jump);
+    const heading=node('h2',name);
+    heading.append(node('cite',citation));
+    section.append(heading);
+    const psalm=kind.includes('psalm');
+    section.classList.toggle('psalm',psalm);
     let para;
     verses.forEach(([num,text],i)=>{
-     if(i%4===0){para=document.createElement('p');section.append(para)}
+     if(psalm||i%4===0){para=document.createElement('p');section.append(para)}
      para.append(node('sup',num),' '+text+' ');
     });
     content.append(section);
+   }
+   if(current===1&&location.hash.startsWith('#mass-')&&!history.state?.shineView){
+    byId(location.hash.slice(1))?.scrollIntoView();
    }
   }catch{
    if(current!==request)return;
