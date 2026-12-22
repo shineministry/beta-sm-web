@@ -15,6 +15,35 @@
  let active=true,timeout,owner=false,zone='';
  const output=[...panel.querySelectorAll('[data-unit]')];
  const message=panel.querySelector('#dawn-message');
+ // Keep the welcome independent of the countdown and owner preview.
+ const emblem=panel.querySelector('.dawn-emblem svg')?.cloneNode(true);
+ function welcome(){
+  if(!emblem || document.hidden || !matchMedia('screen and (prefers-reduced-motion: no-preference) and (forced-colors: none)').matches)return;
+  try{
+   const prefs=JSON.parse(localStorage.getItem('shine.reading.v1'));
+   if(prefs?.still || prefs?.contrast)return;
+  }catch{}
+  const greeting=document.createElement('div');
+  greeting.className='shine-welcome';
+  greeting.setAttribute('aria-hidden','true');
+  greeting.hidden=true; // Invisible unless the matching animation CSS is available.
+  const label=document.createElement('small');
+  label.textContent='Welcome to';
+  greeting.append(emblem.cloneNode(true),label,'Shine Ministry');
+  (root.classList.contains("waiting") ? panel : document.body).appendChild(greeting);
+  const events=['pointerdown','keydown','wheel','touchstart','pagehide'];
+  function dismiss(){
+   clearTimeout(timer);
+   for(const event of events)window.removeEventListener(event,dismiss,true);
+   greeting.remove();
+  }
+  const timer=setTimeout(dismiss,2000);
+  for(const event of events)window.addEventListener(event,dismiss,{capture:true,passive:true});
+  greeting.addEventListener('animationend',event=>{
+   if(event.target===greeting)dismiss();
+  });
+ }
+ window.addEventListener('pageshow',event=>{if(event.persisted)welcome()});
  function openSite(){
   if(!active)return;
   active=false;
@@ -22,6 +51,7 @@
   document.title=title;
   panel.remove();
   root.classList.remove('waiting');
+  welcome();
   for(const src of ['/ministry.js','/visitor.js?v=4']){
    const s=document.createElement('script');s.async=false;s.src=src;document.head.append(s);
   }
@@ -63,6 +93,7 @@
   if(owner){openSite();return}
   if(incoming)message.textContent='This preview link could not be verified.';
   document.title='New Year launch | Shine Catholic Media Ministry';
+  welcome();
   const copy=panel.querySelector('#dawn-copy');
   copy.hidden=false;
   copy.onclick=async()=>{
