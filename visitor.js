@@ -102,10 +102,25 @@ function advertising(allowed){
  loader.async=true;
  loader.src='https://secureaddisplay.com/au/bmd/';
  loader.referrerPolicy='strict-origin-when-cross-origin';
- loader.onerror=()=>{slot.remove();root.classList.remove('has-sponsor')};
- slot.append(unit,loader);
+ // Keep a first-party ministry notice when no creative fills the placement.
+ const fallback=document.createElement('a');
+ fallback.href='/prayer-room';
+ fallback.textContent='Shine Ministry · Take a moment in the Prayer Room →';
+ const label=document.createElement('small');
+ label.textContent='Advertisement';
+ function checkPlacement(){
+  const filled=unit.getBoundingClientRect().height>15;
+  label.hidden=!filled;
+  fallback.hidden=filled;
+ }
+ slot.append(label,unit,fallback);
+ one('footer').before(slot);
+ checkPlacement();
+ if(window.ResizeObserver)new ResizeObserver(checkPlacement).observe(unit);
+ loader.onerror=()=>{root.classList.remove('has-sponsor');checkPlacement()};
+ loader.onload=checkPlacement;
  root.classList.add('has-sponsor');
- one('footer').append(slot);
+ slot.append(loader);
 }
 function applyConsent(s){
  choice=valid(s)?s:null;notice.hidden=!!choice;

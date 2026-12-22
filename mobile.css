@@ -110,3 +110,8 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
  .site-bars nav.phone-links>a{color:white;text-decoration:none}
  .site-bars nav.phone-links>a:focus-visible{outline-offset:-3px}
 }
+
+#ministry-sponsor{background:#fffaf0;color:#122f4b;border-block:1px solid #dfcfab;padding:1rem;margin:1.5rem auto 0}
+#ministry-sponsor small{letter-spacing:.13em;text-transform:uppercase;font-size:.75rem}
+#ministry-sponsor>a{color:inherit;font-weight:600;display:inline-block;padding:.65rem}
+#ministry-sponsor [hidden]{display:none!important}
