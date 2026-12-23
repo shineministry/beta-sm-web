@@ -1,6 +1,6 @@
 # Shine Ministry beta review
 
-This is a beta build. Keep the existing Google Site on www. The repository originally specified beta.www.shine-ministry.com. The requested beta.shine-ministry.com did not resolve during review. Confirm its DNS, Pages custom domain and HTTPS certificate before changing CNAME. All HTML is marked noindex during review.
+This is a beta build. Keep the existing Google Site on www. The repository originally specified www.shine-ministry.com. The requested www.shine-ministry.com did not resolve during review. Confirm its DNS, Pages custom domain and HTTPS certificate before changing CNAME. All HTML is marked noindex during review.
 
 ## Content
 

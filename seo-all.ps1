@@ -7,7 +7,7 @@ if ([string]::IsNullOrEmpty($dir)) { $dir = (Get-Location).Path }
 if (-not (Test-Path "$dir\index.html")) { throw "index.html not found in $dir" }
 
 $enc   = New-Object System.Text.UTF8Encoding($false)
-$B     = 'https://beta.www.shine-ministry.com'   # from CNAME (live); beta.shine-ministry.com does not resolve
+$B     = 'https://www.shine-ministry.com'   # from CNAME (live); www.shine-ministry.com does not resolve
 $ORG   = 'Shine Catholic Media Ministry'
 $OGIMG = "$B/og-image.jpg"
 $ICON  = 'd5870638c6efe12b2721dfed64f79392.jpg'
@@ -241,7 +241,7 @@ foreach ($f in $files) {
     $t = [regex]::Replace($t, '(?s)<script type="application/ld\+json"><!--' + $MARK + '-->.*?</script>\s*', '')
 
     # dead domain (meta tags only) -> live CNAME domain
-    $t = $t.Replace('https://beta.shine-ministry.com/', "$B/")
+    $t = $t.Replace('https://www.shine-ministry.com/', "$B/")
 
     # --- head block right after </title> -----------------------------------
     $url = UrlOf $name

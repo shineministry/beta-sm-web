@@ -123,7 +123,7 @@ $markerBlock = $canonical.Value.Block
 Write-Host ("  marker block: {0} variants, canonical used by {1} pages ({2} bytes)" -f $blockGroups.Count, $canonical.Value.Count, $markerBlock.Length) -ForegroundColor Green
 
 # ------------------------------------------- 3. og meta source values
-$ogBase = 'https://beta.shine-ministry.com/'
+$ogBase = 'https://www.shine-ministry.com/'
 $ogDesc = ''
 foreach ($f in $all) {
     $t = [System.IO.File]::ReadAllText($f.FullName, $utf8In)

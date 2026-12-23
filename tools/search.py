@@ -4,7 +4,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 base=Path(__file__).resolve().parents[1]
-beta='https://beta.www.shine-ministry.com'
+beta='https://www.shine-ministry.com'
 public='https://www.shine-ministry.com'
 if sys.argv[1:] not in ([],['--public']):raise SystemExit('Expected no options or --public')
 live='--public' in sys.argv
