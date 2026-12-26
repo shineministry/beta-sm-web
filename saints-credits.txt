@@ -16,3 +16,6 @@ https://github.com/igorlaguiar/ambo-liturgical-calendars
 The prayer themes are summaries of the 2026 and 2027 intentions published by the Pope’s Worldwide Prayer Network.
 https://www.popesprayer.va/pray/
 The short prayers are Shine Ministry adaptations for personal devotion.
+
+Updated saint listings use the dated English Vatican News directory. New entries appear when the directory lists them. A canonisation announcement alone does not establish a date in this directory.
+Annual English prayer intention headings from 2028 onward are checked against the Pope’s Worldwide Prayer Network download page. The source PDF contains the full text.
