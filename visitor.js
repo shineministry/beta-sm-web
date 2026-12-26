@@ -75,7 +75,44 @@ function analytics(allowed){
 // CleanMedia supplies one footer manager per document. It controls ad fill and layout.
 const adsChoice=one('#allowAds');
 let adStarted=false;
+window.addEventListener('hashchange',adReport);
+let report;
+const status={consent:'Off',loader:'Not requested',network:'Not detected',placement:'No banner detected'};
+function adReport(){
+ if(location.hash!=='#ad-check'){
+  report?.remove();
+  report=null;
+  return;
+ }
+ if(!report){
+  report=document.createElement('section');
+  report.id='delivery-report';
+  report.setAttribute('aria-label','Advertising check');
+  const title=document.createElement('strong');
+  title.textContent='CatholicAdNet · Delivery check 21';
+  const lines=document.createElement('div');
+  const exit=document.createElement('a');
+  exit.href='#main';
+  exit.textContent='Close check';
+  report.append(title,lines,exit);
+  one('#main').before(report);
+ }
+ const w=one('.CANBMDDisplayAD')?.clientWidth||0;
+ report.children[1].innerText=[location.hostname+' · '+w+' px available','Advertising consent · '+status.consent,
+  'Provider script · '+status.loader,'Banner script · '+status.network,status.placement].join('\n');
+}
+function watchNetwork(){
+ function networkEvent(e){
+  if(e.target?.id!=='cadnet-bmd-js')return;
+  status.network=e.type==='load'?'Loaded':'Failed or blocked';
+  adReport();
+ }
+ document.addEventListener('load',networkEvent,true);
+ document.addEventListener('error',networkEvent,true);
+}
 function advertising(allowed){
+ status.consent=allowed?'On':'Off · review Cookie settings in the footer';
+ adReport();
  if(!one('link[rel="canonical"]')||!adsChoice)return;
  if(!allowed){
   if(adStarted){
@@ -91,9 +128,11 @@ function advertising(allowed){
   if(!['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].includes(key))return;
  }
  adStarted=true;
+ status.loader='Requested';
+ watchNetwork();
  const slot=document.createElement('aside');
  slot.id='ministry-sponsor';
- slot.setAttribute('aria-label','Advertisement');
+ slot.setAttribute('aria-label','Ministry resources');
  const unit=document.createElement('ins');
  unit.className='CANBMDDisplayAD';
  unit.dataset.bmdAdUnit='1334238920260423T1127266101F30B5CAA60B4413AE400ABF4FE9CF4E';
@@ -126,7 +165,8 @@ function advertising(allowed){
    return !!doc.body&&(!!doc.body.innerText.trim()||!!doc.querySelector(media));
   }
   if(el.matches(media))return true;
-  return !!el.textContent.trim().match(/.{8}/)||getComputedStyle(el).backgroundImage!=='none';
+  if(getComputedStyle(el).backgroundImage!=='none')return true;
+  return el.matches('a[href]')&&el.innerText.trim().length>=8;
  }
  let pending=0;
  function schedule(){if(!pending)pending=requestAnimationFrame(checkPlacement)}
@@ -134,7 +174,7 @@ function advertising(allowed){
  const tracked=new Set();
  function checkPlacement(){
   pending=0;
-  const items=new Set(unit.querySelectorAll(media+',a[href],[role="img"]'));
+  const items=new Set(unit.querySelectorAll(media+',a[href],[role="img"],[style*="background"]'));
   for(const el of tracked)if(!items.has(el)){
    resize?.unobserve(el);
    tracked.delete(el);
@@ -148,6 +188,18 @@ function advertising(allowed){
    const close=!el.childElementCount&&/^[×✕✖xX]$/.test(el.textContent.trim());
    if(close!==el.hasAttribute('data-empty-control'))el.toggleAttribute('data-empty-control',close);
   }
+  // A dock can use an image-only close control with no title or class.
+  for(const img of unit.querySelectorAll('img')){
+   const box=img.getBoundingClientRect();
+   const tiny=box.width>0&&box.width<=36&&box.height>0&&box.height<=36;
+   if(tiny!==img.hasAttribute('data-small-icon'))img.toggleAttribute('data-small-icon',tiny);
+  }
+  slot.setAttribute('aria-label',filled?'Advertisement':'Ministry resources');
+  const frame=[...items].find(el=>el.tagName==='IFRAME'&&rendered(el)&&!el.contentDocument);
+  status.placement=frame?'External frame present · contents unknown':filled?'Banner element detected':
+   unit.querySelector('img')?.complete&&unit.querySelector('img').naturalWidth===0?'Image failed to load':
+   unit.childElementCount?'Container present · no banner detected':'No banner detected';
+  adReport();
   label.hidden=!filled;
   fallback.hidden=filled;
   slot.classList.toggle('awaiting-banner',!filled);
@@ -155,14 +207,16 @@ function advertising(allowed){
  }
  slot.classList.add('awaiting-banner');
  slot.append(label,unit,fallback);
- one('footer').before(slot);
+ // Keep the unit within the initial viewport, including on long prayers.
+ one('#main').before(slot);
  checkPlacement();
  resize?.observe(unit);
  new MutationObserver(schedule).observe(unit,{subtree:true,childList:true,attributes:true,characterData:true});
  for(const event of ['load','error'])unit.addEventListener(event,schedule,true);
  window.addEventListener('resize',schedule);
  window.addEventListener('pageshow',schedule);
- loader.onerror=loader.onload=schedule;
+ loader.onerror=()=>{status.loader='Failed or blocked';schedule()};
+ loader.onload=()=>{status.loader='Loaded';schedule()};
  // Some providers write into an already loaded blank iframe.
  for(const ms of [1000,4000,10000])setTimeout(schedule,ms);
  slot.append(loader);
