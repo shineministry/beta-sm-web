@@ -111,7 +111,18 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
  .site-bars nav.phone-links>a:focus-visible{outline-offset:-3px}
 }
 
-#ministry-sponsor{background:#fffaf0;color:#122f4b;border-block:1px solid #dfcfab;padding:1rem;margin:1.5rem auto 0}
+#ministry-sponsor{background:#fffaf0;color:#122f4b;border-block:1px solid #dfcfab;padding:1rem 0;margin:1.5rem auto 0}
 #ministry-sponsor small{letter-spacing:.13em;text-transform:uppercase;font-size:.75rem}
 #ministry-sponsor>a{color:inherit;font-weight:600;display:inline-block;padding:.65rem}
 #ministry-sponsor [hidden]{display:none!important}
+
+/* Allow the full 320px or 728px banner width, even at enlarged text sizes. */
+#ministry-sponsor{box-sizing:border-box;width:100%;min-width:0}
+#ministry-sponsor .CANBMDDisplayAD{width:100%;max-width:100%;margin-inline:auto;text-decoration:none}
+#ministry-sponsor .CANBMDDisplayAD :is(div,iframe,img,video,object,embed){max-width:100vw}
+#ministry-sponsor .CANBMDDisplayAD img{height:auto}
+#ministry-sponsor .CANBMDDisplayAD iframe{border:0}
+#ministry-sponsor small{display:block;margin-bottom:.5rem}
+#ministry-sponsor.awaiting-banner .CANBMDDisplayAD :is(button,[role=button],[aria-label*="close" i],[title*="close" i],[class*="close" i],[id*="close" i],[data-empty-control]){
+ visibility:hidden!important;pointer-events:none!important
+}
