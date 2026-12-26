@@ -1,0 +1,18 @@
+Shine Ministry | Saints and prayer intentions
+
+Selected names, commemorations and roles by month and day from the Vatican News calendar of saints, consulted 26 December 2026.
+https://www.vaticannews.va/en/saints.html
+Each date links to its source. Other references:
+02-24 https://eglise.catholique.fr/saint-du-jour/24/02/saint-ethelbert/
+02-29 https://www.franciscanmedia.org/saint-of-the-day/saint-oswald/
+06-20 https://www.cathoplus.com/en/saints/06-20-silverius/
+07-07 https://www.vaticanstate.va/en/component/content/article/july-7-saint-willibald-bishop.html?Itemid=216&catid=51
+11-01 https://www.vaticannews.va/en/liturgical-holidays/solemnity-of-all-saints.html
+11-02 https://www.saintspedia.com/en/saint-of-the-day/november-2/
+
+The General Roman celebrations for 2026 and 2027 use Ambo liturgical calendars by Igor Aguiar under the MIT licence provided in /scripture-data/LICENSE.txt.
+https://github.com/igorlaguiar/ambo-liturgical-calendars
+
+The prayer themes are summaries of the 2026 and 2027 intentions published by the Pope’s Worldwide Prayer Network.
+https://www.popesprayer.va/pray/
+The short prayers are Shine Ministry adaptations for personal devotion.
