@@ -58,7 +58,7 @@
   const p=id('intentionPrayer');
   p.replaceChildren();
   if(intention){
-   p.append(node('strong','Pray with Pope Leo XIV'),node('span',intention[1]+' Amen.'));
+   p.append(node('strong',+year<2028?'Pray with Pope Leo XIV':'Pray with the Pope'),node('span',intention[1]+' Amen.'));
    id('intentionSource').href=official[year];
    id('intentionSource').textContent='Official intentions for '+year+' (PDF) ↗';
   }else{
@@ -98,8 +98,7 @@
   }
  }
  if(full){
-  chooser.min='2026-01-01';chooser.max=Math.max(2027,new Date().getFullYear())+'-12-31';
-  for(let y=2026;y<=Number(chooser.max.slice(0,4));y++)id('saintYear').add(new Option(String(y),String(y)));
+  chooser.min='2026-01-01';setRange();
   id('saintYear').onchange=e=>{
    const next=e.target.value+day.slice(4);
    choose(iso(asDate(next))===next?next:e.target.value+'-02-28');
@@ -120,10 +119,48 @@
   fetch('/saints-calendar.json?v=18').then(r=>r.json()).then(data=>{calendar=data;observance();directory()}).catch(()=>{});
  }
  display();
+ const feed='https://raw.githubusercontent.com/shineministry/beta-sm-web/ministry-devotions/devotions.json';
+ let lastCheck=0;
+ function setRange(){
+  if(!full)return;
+  const max=Math.max(new Date().getFullYear(),...Object.keys(prayers).map(Number));
+  chooser.max=max+'-12-31';
+  const select=id('saintYear');
+  for(let y=2026;y<=max;y++){
+   if(!Array.from(select.options).some(o=>o.value===String(y)))select.add(new Option(String(y),String(y)));
+  }
+ }
+ async function refresh(){
+  if(document.hidden||Date.now()-lastCheck<900000)return;
+  lastCheck=Date.now();
+  try{
+   const response=await fetch(feed,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+   if(!response.ok)return;
+   const data=await response.json();
+   const valid=s=>typeof s==='string'&&s.trim().length>=5&&s.length<=240;
+   for(const [year,item] of Object.entries(data.years||{})){
+    if(!/^20\d\d$/.test(year)||+year<2028||+year>new Date().getFullYear()+3)continue;
+    if(!Array.isArray(item?.themes)||item.themes.length!==12||!item.themes.every(valid))continue;
+    if(typeof item.url!=='string'||!/^https:\/\/www\.popesprayer\.va\/wp-content\/[^?#]+\.pdf(?:\?.*)?$/i.test(item.url))continue;
+    official[year]=item.url;
+    prayers[year]=item.themes.map(title=>[title,'Lord, hear the prayers of your Church for this intention. Guide our words and actions today, and help us respond with love.']);
+   }
+   for(const [md,names] of Object.entries(data.saints||{})){
+    if(!Object.hasOwn(saints,md)||!Array.isArray(names)||!names.length||!names.every(valid))continue;
+    saints[md]=names;
+    delete sources[md];
+   }
+   setRange();
+   display();
+   if(full)directory();
+  }catch{/* Keep the bundled calendar and any previously loaded updates. */}
+ }
+ refresh();
  function rollover(){
+  refresh();
   if(!document.hidden&&follow&&day!==now()){
    day=now();
-   if(full){chooser.max=Math.max(2027,new Date().getFullYear())+'-12-31';directory()}
+   if(full){setRange();directory()}
    display();
   }
  }

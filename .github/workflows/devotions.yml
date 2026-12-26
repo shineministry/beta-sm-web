@@ -1,0 +1,46 @@
+name: Refresh saints and papal intentions
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['tools/devotions.py', 'tools/test_devotions.py', '.github/workflows/devotions.yml']
+permissions:
+  contents: write
+concurrency: ministry-devotions
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/test_devotions.py
+      - name: Ensure PDF reader is available
+        run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - name: Load published archive
+        run: |
+          set -eu
+          if git ls-remote --exit-code origin refs/heads/ministry-devotions; then
+            git fetch --depth=1 origin refs/heads/ministry-devotions
+            git worktree add --detach "$RUNNER_TEMP/archive" FETCH_HEAD
+          else
+            git worktree add --orphan -b devotions-initial "$RUNNER_TEMP/archive"
+          fi
+      - name: Check the prayer network and Vatican News
+        run: python3 tools/devotions.py "$RUNNER_TEMP/archive/devotions.json"
+      - name: Publish validated data only
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/archive"
+          git add -- devotions.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update Catholic commemorations and papal intentions'
+          git push origin HEAD:refs/heads/ministry-devotions
+      - name: Report coverage gaps
+        run: |
+          if test -f refresh-errors; then
+            echo "::error::Check official source availability and document layout. Previous valid data retained."
+            exit 1
+          fi
