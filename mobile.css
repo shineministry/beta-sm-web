@@ -132,3 +132,5 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
 #ministry-sponsor.awaiting-banner>a{padding:.35rem .75rem;font-size:.875rem}
 #delivery-report{padding:1rem;background:#fff8e9;color:#122f4b;text-align:center;line-height:1.55;overflow-wrap:anywhere}
 #delivery-report a{color:inherit;text-decoration:underline}
+
+#ministry-sponsor.floating-only{padding:0;border:0;margin:0}

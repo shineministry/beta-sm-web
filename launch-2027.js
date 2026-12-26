@@ -92,7 +92,7 @@
   panel.remove();
   root.classList.remove('waiting');
   welcome();
-  for(const src of ['/ministry.js?v=2','/visitor.js?v=21']){
+  for(const src of ['/ministry.js?v=2','/visitor.js?v=22']){
    const s=document.createElement('script');s.async=false;s.src=src;document.head.append(s);
   }
   if(location.hash){

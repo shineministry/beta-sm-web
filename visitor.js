@@ -89,7 +89,7 @@ function adReport(){
   report.id='delivery-report';
   report.setAttribute('aria-label','Advertising check');
   const title=document.createElement('strong');
-  title.textContent='CatholicAdNet · Delivery check 21';
+  title.textContent='CatholicAdNet · Delivery check 22';
   const lines=document.createElement('div');
   const exit=document.createElement('a');
   exit.href='#main';
@@ -148,7 +148,7 @@ function advertising(allowed){
  const label=document.createElement('small');
  label.textContent='Advertisement';
  // A close button or an empty dock can have height even without an ad.
- // Inspect only this unit. Leave the provider in charge of sizing and dismissal.
+
  const media='img,iframe,video,canvas,object,embed';
  function rendered(el){
   const box=el.getBoundingClientRect();
@@ -172,6 +172,61 @@ function advertising(allowed){
  function schedule(){if(!pending)pending=requestAnimationFrame(checkPlacement)}
  const resize=window.ResizeObserver?new ResizeObserver(schedule):null;
  const tracked=new Set();
+ // CleanMedia creates a separate fixed footer with a same-origin wrapper
+ // and an external delivery frame. Inspect geometry only, never ad contents.
+ const watched=new WeakSet();
+ function watchFrameDoc(doc){
+  if(watched.has(doc))return;
+  watched.add(doc);
+  doc.addEventListener('load',schedule,true);
+  new MutationObserver(schedule).observe(doc,{childList:true,subtree:true,attributes:true,attributeFilter:['src','hidden','style']});
+ }
+ function findDock(){
+  for(const outer of document.querySelectorAll('iframe')){
+   if(slot.contains(outer)||outer.closest('main,footer,dialog,header'))continue;
+   const doc=outer.contentDocument;
+   const frames=doc?[outer,...doc.querySelectorAll('iframe[src]')]:[outer];
+   const delivery=frames.find(f=>{
+    if(!f.src)return false;
+    try{
+     const u=new URL(f.src);
+     return /^https:$/.test(u.protocol)&&/(^|\.)(cleanmediaadserver\.com|cleanmediaads\.com|secureaddisplay\.com)$/.test(u.hostname);
+    }catch{return false}
+   });
+   if(!delivery)continue;
+   if(doc)watchFrameDoc(doc);
+   let dock=outer;
+   while(dock&&dock!==document.body&&getComputedStyle(dock).position!=='fixed')dock=dock.parentElement;
+   if(!dock||dock===document.body)continue;
+   const rect=outer.getBoundingClientRect();
+   const inner=delivery.getBoundingClientRect();
+   const view=window.visualViewport;
+   const width=view?.width||innerWidth,height=view?.height||innerHeight;
+   const size=Math.round(inner.width)+' × '+Math.round(inner.height);
+   if(!rendered(outer)||inner.width<80||inner.height<30||delivery.hidden||delivery.ownerDocument.defaultView.getComputedStyle(delivery).visibility==='hidden'){
+    return {visible:false,message:'Floating frame collapsed or hidden · '+size};
+   }
+   // Only correct a bottom dock that is clipped on a narrow screen. Never
+   // force a closed frame open, resize an advert or touch its click target.
+   const box=dock.getBoundingClientRect();
+   if(width<=600&&(!view||view.scale===1)&&box.width<=width&&box.height<=160&&box.height>=30&&
+      rect.bottom>height-160&&rect.top<height&&rect.bottom>0&&rect.width<=width){
+    if(rect.right>width+1||rect.left< -1){
+     dock.style.setProperty('left',Math.max(0,(width-box.width)/2)+'px','important');
+     dock.style.setProperty('right','auto','important');
+     dock.style.setProperty('margin-inline','0','important');
+    }
+    if(rect.bottom>height+1){
+     dock.style.setProperty('bottom','env(safe-area-inset-bottom, 0px)','important');
+    }
+   }
+   const r=outer.getBoundingClientRect();
+   const clipped=r.left< -1||r.right>width+1||r.bottom>height+1||r.top<0||
+    (outer!==delivery&&(inner.left< -1||inner.right>outer.clientWidth+1||inner.bottom>outer.clientHeight+1||inner.top<0));
+   return {visible:!clipped,message:'Floating frame · '+size+(clipped?' · clipped':' · on screen')+'\nAd image controlled by CleanMedia'};
+  }
+  return null;
+ }
  function checkPlacement(){
   pending=0;
   const items=new Set(unit.querySelectorAll(media+',a[href],[role="img"],[style*="background"]'));
@@ -196,14 +251,16 @@ function advertising(allowed){
   }
   slot.setAttribute('aria-label',filled?'Advertisement':'Ministry resources');
   const frame=[...items].find(el=>el.tagName==='IFRAME'&&rendered(el)&&!el.contentDocument);
-  status.placement=frame?'External frame present · contents unknown':filled?'Banner element detected':
+  const dock=findDock();
+  status.placement=dock?dock.message:frame?'External frame present · contents unknown':filled?'Banner element detected':
    unit.querySelector('img')?.complete&&unit.querySelector('img').naturalWidth===0?'Image failed to load':
-   unit.childElementCount?'Container present · no banner detected':'No banner detected';
+   unit.childElementCount?'Waiting for a recognised ad frame':'No ad frame found';
   adReport();
   label.hidden=!filled;
-  fallback.hidden=filled;
+  fallback.hidden=filled||!!dock?.visible;
+  slot.classList.toggle('floating-only',!filled&&!!dock?.visible);
   slot.classList.toggle('awaiting-banner',!filled);
-  root.classList.toggle('has-sponsor',filled);
+  root.classList.toggle('has-sponsor',filled||!!dock?.visible);
  }
  slot.classList.add('awaiting-banner');
  slot.append(label,unit,fallback);
@@ -211,6 +268,10 @@ function advertising(allowed){
  one('#main').before(slot);
  checkPlacement();
  resize?.observe(unit);
+ const frameChanged=records=>records.some(r=>r.target.tagName==='IFRAME'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.tagName==='IFRAME'||n.querySelector('iframe'))));
+ new MutationObserver(records=>{if(frameChanged(records))schedule()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','hidden','style']});
+ document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')schedule()},true);
+ window.visualViewport?.addEventListener('resize',schedule);
  new MutationObserver(schedule).observe(unit,{subtree:true,childList:true,attributes:true,characterData:true});
  for(const event of ['load','error'])unit.addEventListener(event,schedule,true);
  window.addEventListener('resize',schedule);
@@ -218,7 +279,7 @@ function advertising(allowed){
  loader.onerror=()=>{status.loader='Failed or blocked';schedule()};
  loader.onload=()=>{status.loader='Loaded';schedule()};
  // Some providers write into an already loaded blank iframe.
- for(const ms of [1000,4000,10000])setTimeout(schedule,ms);
+ for(const ms of [1000,4000,10000,20000])setTimeout(schedule,ms);
  slot.append(loader);
 }
 function applyConsent(s){
