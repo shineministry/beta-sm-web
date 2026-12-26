@@ -108,18 +108,63 @@ function advertising(allowed){
  fallback.textContent='Shine Ministry · Take a moment in the Prayer Room →';
  const label=document.createElement('small');
  label.textContent='Advertisement';
+ // A close button or an empty dock can have height even without an ad.
+ // Inspect only this unit. Leave the provider in charge of sizing and dismissal.
+ const media='img,iframe,video,canvas,object,embed';
+ function rendered(el){
+  const box=el.getBoundingClientRect();
+  if(box.width<80||box.height<30)return false;
+  for(let n=el;n&&n!==slot;n=n.parentElement){
+   const style=getComputedStyle(n);
+   if(style.visibility==='hidden'||style.opacity==='0')return false;
+  }
+  if(el.tagName==='IMG')return el.complete&&el.naturalWidth>1;
+  if(el.tagName==='IFRAME'){
+   // An accessible blank frame can be populated later by the ad script.
+   const doc=el.contentDocument;
+   if(!doc)return true;
+   return !!doc.body&&(!!doc.body.innerText.trim()||!!doc.querySelector(media));
+  }
+  if(el.matches(media))return true;
+  return !!el.textContent.trim().match(/.{8}/)||getComputedStyle(el).backgroundImage!=='none';
+ }
+ let pending=0;
+ function schedule(){if(!pending)pending=requestAnimationFrame(checkPlacement)}
+ const resize=window.ResizeObserver?new ResizeObserver(schedule):null;
+ const tracked=new Set();
  function checkPlacement(){
-  const filled=unit.getBoundingClientRect().height>15;
+  pending=0;
+  const items=new Set(unit.querySelectorAll(media+',a[href],[role="img"]'));
+  for(const el of tracked)if(!items.has(el)){
+   resize?.unobserve(el);
+   tracked.delete(el);
+  }
+  let filled=false;
+  for(const el of items){
+   if(!tracked.has(el)){tracked.add(el);resize?.observe(el)}
+   if(rendered(el))filled=true;
+  }
+  for(const el of unit.querySelectorAll('div,span,a')){
+   const close=!el.childElementCount&&/^[×✕✖xX]$/.test(el.textContent.trim());
+   if(close!==el.hasAttribute('data-empty-control'))el.toggleAttribute('data-empty-control',close);
+  }
   label.hidden=!filled;
   fallback.hidden=filled;
+  slot.classList.toggle('awaiting-banner',!filled);
+  root.classList.toggle('has-sponsor',filled);
  }
+ slot.classList.add('awaiting-banner');
  slot.append(label,unit,fallback);
  one('footer').before(slot);
  checkPlacement();
- if(window.ResizeObserver)new ResizeObserver(checkPlacement).observe(unit);
- loader.onerror=()=>{root.classList.remove('has-sponsor');checkPlacement()};
- loader.onload=checkPlacement;
- root.classList.add('has-sponsor');
+ resize?.observe(unit);
+ new MutationObserver(schedule).observe(unit,{subtree:true,childList:true,attributes:true,characterData:true});
+ for(const event of ['load','error'])unit.addEventListener(event,schedule,true);
+ window.addEventListener('resize',schedule);
+ window.addEventListener('pageshow',schedule);
+ loader.onerror=loader.onload=schedule;
+ // Some providers write into an already loaded blank iframe.
+ for(const ms of [1000,4000,10000])setTimeout(schedule,ms);
  slot.append(loader);
 }
 function applyConsent(s){
