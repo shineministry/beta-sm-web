@@ -4,6 +4,10 @@
       "Most Holy Mary, Mother of God",
       "St. Vincent Maria Strambi, Bishop, Passionist"
     ],
+    "01-04": [
+      "St. Angela of Foligno, Franciscan",
+      "St. Elizabeth Ann Bayley Seton, Foundress, Sisters of Charity of St. Joseph's"
+    ],
     "01-05": [
       "St. Edward, King of England",
       "St. John N. Neumann, Bishop of Philadelphia, United States"
@@ -20,6 +24,10 @@
       "St. Hilary of Poitiers, Bishop and Doctor",
       "St Remigius, Bishop of Reims"
     ],
+    "01-16": [
+      "St. Marcellus I, Pope and Martyr",
+      "St Priscilla, Roman matron"
+    ],
     "01-17": [
       "St. Antony, Abbot"
     ],
@@ -31,6 +39,9 @@
     ],
     "01-25": [
       "St. Ananias of Damascus, who baptized Paul the Apostle"
+    ],
+    "01-28": [
+      "St. Thomas Aquinas, Dominican Priest, Doctor of the Church, Patron of Catholic Schools"
     ],
     "01-29": [
       "St. Constantinus, Bishop of Perugia",
@@ -48,6 +59,9 @@
       "St. Paulo Miki, priest, and companions, Japanese martyrs",
       "St. Dorothea, Virgin and Martyr"
     ],
+    "02-09": [
+      "St. Apollonia, Virgin and Martyr of Alexandria, Egypt"
+    ],
     "02-10": [
       "St. Scholastica, Virgin, sister of St. Benedetto",
       "Sts. Zoticus, Hyacinth and Amantius, Martyrs on the via Labicana"
@@ -56,6 +70,9 @@
       "Sts. Cyril, Monk and Methodius, Bishop Patrons of Europe",
       "St. Valentin, Martyr on the via Flaminia",
       "St. Zenon, Martyr on the Appia"
+    ],
+    "02-21": [
+      "St Peter Damian, Bishop of Ostia and Cardinal, Doctor of the Church, camaldolese"
     ],
     "02-22": [
       "St. Maximianus of Ravenna, Bishop",
@@ -70,6 +87,9 @@
     "03-01": [
       "St. Felix III, Pope",
       "St. Albinus Bishop of Angers"
+    ],
+    "03-04": [
+      "St. Casimir, Patron of Lithuania"
     ],
     "03-05": [
       "St. Lucius I, Pope",
@@ -88,6 +108,9 @@
       "St. Christina of Persia, Martyr",
       "St. Leander, Bishop of Seville"
     ],
+    "03-16": [
+      "Sts. Hilarius and Tatianus, Martyrs of Aquileia"
+    ],
     "03-17": [
       "St. Patrick, Bishop, Apostle of Ireland",
       "St. John Sarcander, priest and Martyr"
@@ -103,6 +126,9 @@
       "St. Quirinus",
       "St. Lucy Filippini,Virgin, Foundress of the Maestre Pie Filippini"
     ],
+    "03-28": [
+      "St. Castor, Martyr of Tarso"
+    ],
     "03-29": [
       "St. Eustasius, Bishop of Naples"
     ],
@@ -117,6 +143,9 @@
       "St Galla, Roman widow",
       "St. Peter of Verona, Dominican and Martyr"
     ],
+    "04-09": [
+      "St. Liborius, Bishop of Le Mans"
+    ],
     "04-10": [
       "St. Magdalene of Canossa, Virgin, foundress of the Sons and Daughters of Charity"
     ],
@@ -129,6 +158,11 @@
     ],
     "04-18": [
       "St. Galdinus, Archbishop of Milan and Cardinal"
+    ],
+    "04-21": [
+      "St. Apollonius, philosopher and Roman Martyr",
+      "St Anselm, Archbishop of Canterbury and Doctor of the Church",
+      "St. Conrad of Parzham, Capuchin"
     ],
     "04-22": [
       "St. Caius, Pope",
@@ -146,6 +180,10 @@
       "St. Pius V, Pope",
       "St. Quirinus of Rome, martyred on the Via Appia",
       "St. Peter the Deacon"
+    ],
+    "05-03": [
+      "Sts. Philip and James the Less, Apostles",
+      "St. Alexander, Pope, with Sts. Eventius and Theodulus, priests, martyred on the Via Nomentana - Information on the Saint of the Day"
     ],
     "05-04": [
       "St. Antonina of Nicea, martyr"
@@ -165,6 +203,11 @@
       "St. Pancras, martyred on the Via Aurelia",
       "St. Germanus of Constantinople, Bishop"
     ],
+    "05-15": [
+      "St. Torquatus, Bishop of Guadix",
+      "St. Isidore the Farmer",
+      "St. Dymphna"
+    ],
     "05-16": [
       "St. Alexander, Bishop of Jerusalem and Martyr",
       "St. Ubald, Bishop of Gubbio"
@@ -183,6 +226,9 @@
     "05-24": [
       "St. Vincent di Lérins, priest"
     ],
+    "05-27": [
+      "St. Augustine, Archbishop of Canterbury"
+    ],
     "05-28": [
       "St. Germain, Bishop of Paris"
     ],
@@ -195,6 +241,9 @@
     ],
     "06-05": [
       "St. Boniface, Bishop and Martyr, Apostle of Germany"
+    ],
+    "06-08": [
+      "St. Medard, Bishop of Noyon"
     ],
     "06-09": [
       "St. Ephrem, Deacon and Doctor of the Church",
@@ -223,6 +272,9 @@
       "Saint Paul, Apostle of the City of Rome",
       "Saint Peter, Apostle of the City of Rome"
     ],
+    "07-02": [
+      "Sts. Processus and Martynians,Roman Martyrs"
+    ],
     "07-03": [
       "St. Thomas, Apostle",
       "St. Leo II, Pope"
@@ -234,6 +286,10 @@
     "07-11": [
       "St. Benedict, Abbot, Patron of Europe",
       "St. Pius I, Pope"
+    ],
+    "07-14": [
+      "St. Camillus de Lellis, priest, Founder of the Order of the Ministers of the Sick",
+      "St. Kateri Tekakwitha"
     ],
     "07-15": [
       "St. Bonaventure of Bagnoregio, Cardinal, Bishop of Alban and Doctor of the Church, Franciscan",
@@ -248,6 +304,9 @@
     ],
     "07-23": [
       "St. Bridget, Religious, Patron of Europe"
+    ],
+    "07-26": [
+      "Sts. Joachim and Anne, parents of B. V. Mary"
     ],
     "07-27": [
       "St. Celestin I, Pope",
@@ -265,6 +324,12 @@
     "08-04": [
       "Sts. Justin and Crescenzio, Martyrs on the via Tiburtina"
     ],
+    "08-07": [
+      "Sts. Sixtus II, Pope, and Companions, Martyrs",
+      "St. Cajetan, priest, Founder of Theatines",
+      "St. Donatus, Bishop of Arezzo",
+      "St. Albert, Carmelite"
+    ],
     "08-08": [
       "St. Dominic of Guzmán, priest,Founder of the Order of The Preachers",
       "Sts. Ciriaco, Largo and Smaragdo, Martyrs"
@@ -280,6 +345,11 @@
     "08-16": [
       "St. Stephan, King of Hungary",
       "St. Roch, Pilgrim"
+    ],
+    "08-19": [
+      "St. John Eudes, Priest, Founder of the Eudists",
+      "St. Sixtus III, Pope",
+      "St. Magnus, martyr in Latium"
     ],
     "08-20": [
       "St. Bernard, Abbott and Doctor of the Church",
@@ -298,6 +368,10 @@
     "08-28": [
       "St. Augustine, Bishop of Hyppo and Doctor of the Church"
     ],
+    "08-31": [
+      "St. Raymond Nonnato, Cardinal, Mercedarian",
+      "Sts. Joseph of Arimathea and Nicodemus, disciples of the Lord"
+    ],
     "09-01": [
       "St Egidio, Abbott"
     ],
@@ -311,6 +385,10 @@
       "St. Peter Claver, Jesuit, Apostle of Slaves",
       "St. Gorgonius, Martyr on the via Labicana",
       "Saint Audomar of Thérouanne"
+    ],
+    "09-12": [
+      "Holy Name of the Blessed Virgin Mary",
+      "St. Guy of Anderlecht"
     ],
     "09-13": [
       "St. John Chrysostom, Bishop and Doctor of the Church"
@@ -345,6 +423,10 @@
     "10-03": [
       "St Candida, Martyr on the via Portuense"
     ],
+    "10-06": [
+      "St. Bruno of Calabria, priest, Founder of Certosini",
+      "St. Mary Francis of the Five Wounds, Virgin, Franciscan"
+    ],
     "10-07": [
       "St. Mark, pope",
       "Sts. Sergius e Bacchus, Martyrs of Syria"
@@ -360,6 +442,9 @@
     ],
     "10-15": [
       "St. Theresa of Jesus, Virgin, Doctor of the Church, discalced Carmelite"
+    ],
+    "10-18": [
+      "St. Luke, Evangelist, Physician, Patron of Artists"
     ],
     "10-19": [
       "Sts. John de Brébeuf and Isaac Jogues, priests and Companions, Jesuits, Canadian Martyrs - Information on the Saint of the Day",
@@ -377,6 +462,9 @@
       "St. Evaristus, Pope",
       "St. Frumentius, Bishop, Apostle of Ethiopia"
     ],
+    "10-30": [
+      "St. German, Bishop of Capua"
+    ],
     "10-31": [
       "St. Alphonse Rodriguez, Jesuit"
     ],
@@ -391,6 +479,10 @@
     "11-08": [
       "Sts. Crowned Martyrs",
       "St. Adeodatus I, Pope"
+    ],
+    "11-11": [
+      "St. Martin, Bishop of Tours",
+      "St. Bartholomew, Abbot of Grottaferrata"
     ],
     "11-12": [
       "St. Josaphat Kuncewicz, Bishop and Martyr",
@@ -409,6 +501,11 @@
     "11-20": [
       "St. Gelasius I, Pope"
     ],
+    "11-23": [
+      "St. Clement I, Pope and Martyr: her reliquies are venerated in the church entitled to him",
+      "St. Felicitas, Martyr on the via Salaria nuova",
+      "St. Columban, Abbot"
+    ],
     "11-24": [
       "St. Chrysogonus, Martyr of Aquileia",
       "Sts. Andrew Dũng Lạc, and his companions, Martyrs"
@@ -423,6 +520,9 @@
       "St. Bibiana, Roman Patron, her church on the Esquilino",
       "St. Pimen, Martyr on the via Portuense",
       "St. Silverius, Pope"
+    ],
+    "12-05": [
+      "St. Sabas, Abbott"
     ],
     "12-06": [
       "St. Asella, Roman Virgin",
@@ -440,6 +540,11 @@
     ],
     "12-14": [
       "St. John of the Cross, priest ad Doctor of the Church, discalced Carmelite"
+    ],
+    "12-17": [
+      "St. Daniel, prophet",
+      "Sts. Hananiah, Mishael and Azariah",
+      "St. John of Matha, Priest, Founder of the Trinitarians"
     ],
     "12-18": [
       "St. Malachy, Prophet",
@@ -465,6 +570,9 @@
     ],
     "12-28": [
       "Sts. Innocents, Martyrs"
+    ],
+    "12-29": [
+      "St. Thomas Becket, Bishop of Canterbury, Martyr"
     ],
     "12-30": [
       "St. Felix I, Pope"
