@@ -226,9 +226,14 @@
   try{
    if(!cache.has(month)){
     const base=day>bundled?remote:'/scripture-data/';
-    const response=await fetch(base+month+'.json',{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
-    if(!response.ok)throw Error();
-    const entries=await response.json();
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    let entries;
+    try{
+     const response=await fetch(base+month+'.json',{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+     if(!response.ok)throw Error();
+     entries=await response.json();
+    }finally{clearTimeout(timeout)}
     if(!Array.isArray(entries[day]))throw Error();
     cache.set(month,entries);
    }
@@ -270,11 +275,13 @@
    }
   }catch{
    if(current!==request)return;
+   cache.delete(month);
+   content.replaceChildren();links.replaceChildren();
    status.textContent='The readings could not be loaded. Please check your connection.';
    byId('retryDay').hidden=false;
   }
  }
- date.onchange=()=>{follow=false;show(date.value)};
+ date.onchange=()=>{follow=!date.value||date.value===today();show(date.value||today())};
  byId('readToday').onclick=()=>{follow=true;show(today())};
  byId('retryDay').onclick=async()=>{await checkRange();show(date.value||today())};
  for(const [id,n] of [['previousDay',-1],['nextDay',1]]){

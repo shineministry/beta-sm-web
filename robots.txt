@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.shine-ministry.com/sitemap.xml
+Sitemap: https://shine-ministry.com/sitemap.xml

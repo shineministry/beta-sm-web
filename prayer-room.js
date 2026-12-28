@@ -116,14 +116,14 @@
   if(deadline){interval=setInterval(tick,250);tick()}
   renderClock();
  }
- let action=savedRoom?.action??dateIndex%actions.length;
+ let action=(savedRoom?.action??dateIndex)%actions.length;
  function saveRoom(){
   const shineRoom={positions,action,cycle:$('cycle').value,novena:$('novenaSelect').selectedIndex,minutes:$('length').value,remaining,deadline};
   try{history.replaceState({...history.state,shineRoom},'')}catch{}
  }
  document.addEventListener('click',e=>{if(e.target.closest('a[href]'))saveRoom()});
  window.addEventListener('pagehide',saveRoom);
- $('kindText').textContent=actions[action];$('otherKind').onclick=()=>{$('kindText').textContent=actions[++action%actions.length]};
+ $('kindText').textContent=actions[action];$('otherKind').onclick=()=>{$('kindText').textContent=actions[action=(action+1)%actions.length]};
  function choose(){
   const selection=location.hash.slice(1);
   const links=[...room.querySelectorAll('[data-room]')];
