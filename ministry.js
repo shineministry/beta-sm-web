@@ -37,7 +37,12 @@ if($('#signup'))$('#signup').onsubmit=async e=>{
  try{
  const response=await fetch('https://script.google.com/macros/s/AKfycbyH3vvT252vE0Z5dfD6GLkKmr9-aNq2HMmzDPqOXshkBurJJkU8piFbCbPbvmO-OvW4/exec',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form))),signal:AbortSignal.timeout(20000)});
  const result=await response.text();
- if(!response.ok||/error|failed|exception|<!doctype|false/i.test(result))throw Error();
+ if(!response.ok||!result.trim()||/<(?:!doctype|html)\b/i.test(result))throw Error();
+ let receipt;
+ try{receipt=JSON.parse(result)}catch{receipt=result.trim()}
+ const accepted=receipt===true||receipt?.success===true||receipt?.ok===true||
+  /^(?:success|ok|subscribed)\b/i.test(String(receipt?.result??receipt?.status??receipt));
+ if(!accepted||receipt?.error||receipt?.success===false||receipt?.ok===false)throw Error();
  status.textContent='Request sent. Please check your inbox.';form.reset();
  }catch{status.textContent='We could not confirm your request. Please check your inbox or contact the ministry.'}
  finally{button.disabled=false}
@@ -45,4 +50,32 @@ if($('#signup'))$('#signup').onsubmit=async e=>{
 if('IntersectionObserver' in window){
  const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('arrive');io.unobserve(e.target)}}));
  document.querySelectorAll('.card,.letter,.reading section').forEach(el=>io.observe(el));
+}
+
+for(const gallery of document.querySelectorAll('.parish-gallery')){
+ const figure=gallery.querySelector('figure');
+ const note=gallery.querySelector('[role=status]');
+ let current;
+ for(const button of gallery.querySelectorAll('[data-photo]')){
+  button.addEventListener('click',()=>{
+   const picture=new Image();
+   current=picture;
+   figure.hidden=true;
+   note.textContent='Loading photograph…';
+   picture.alt=button.textContent;
+   picture.referrerPolicy='no-referrer';
+   picture.onload=()=>{
+    if(current!==picture)return;
+    figure.querySelector('img').replaceWith(picture);
+    figure.querySelector('figcaption').textContent=picture.alt;
+    note.textContent='';
+    figure.hidden=false;
+    figure.scrollIntoView({block:'nearest'});
+   };
+   picture.onerror=()=>{
+    if(current===picture)note.textContent='This photograph is unavailable. Try the original parish gallery below.';
+   };
+   picture.src=button.dataset.photo;
+  });
+ }
 }

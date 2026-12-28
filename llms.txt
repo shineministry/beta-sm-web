@@ -4,10 +4,10 @@
 
 ## Resources
 
-- [About the ministry](https://www.shine-ministry.com/about)
-- [Daily Mass readings](https://www.shine-ministry.com/readings)
-- [Prayer Room](https://www.shine-ministry.com/prayer-room)
-- [Holy Rosary](https://www.shine-ministry.com/rosary)
-- [Novenas](https://www.shine-ministry.com/novena)
-- [Scripture reflections](https://www.shine-ministry.com/encounter)
-- [Complete directory](https://www.shine-ministry.com/sitemap)
+- [About the ministry](https://shine-ministry.com/about)
+- [Daily Mass readings](https://shine-ministry.com/readings)
+- [Prayer Room](https://shine-ministry.com/prayer-room)
+- [Holy Rosary](https://shine-ministry.com/rosary)
+- [Novenas](https://shine-ministry.com/novena)
+- [Scripture reflections](https://shine-ministry.com/encounter)
+- [Complete directory](https://shine-ministry.com/sitemap)

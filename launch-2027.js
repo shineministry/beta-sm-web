@@ -91,8 +91,9 @@
   document.title=title;
   panel.remove();
   root.classList.remove('waiting');
+  document.dispatchEvent(new Event('shine-open'));
   welcome();
-  for(const src of ['/ministry.js?v=2','/visitor.js?v=22']){
+  for(const src of ['/ministry.js?v=23','/visitor.js?v=23']){
    const s=document.createElement('script');s.async=false;s.src=src;document.head.append(s);
   }
   if(location.hash){

@@ -17,6 +17,14 @@
  const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
  let day=now(),follow=true,calendar={};
  const chooser=id('saintDate');
+ const builtIn={...saints};
+ const saved=history.state?.shineView;
+ if(full&&saved?.saintDay&&/^20\d\d-\d\d-\d\d$/.test(saved.saintDay)&&
+    saved.saintDay>='2026-01-01'&&iso(asDate(saved.saintDay))===saved.saintDay){
+  day=saved.saintDay;
+  follow=day===now();
+  id('findSaint').value=saved.saintSearch||'';
+ }
  function observance(){
   const target=id('observance'),record=calendar[day];
   if(!target)return;
@@ -123,7 +131,7 @@
  let lastCheck=0;
  function setRange(){
   if(!full)return;
-  const max=Math.max(new Date().getFullYear(),...Object.keys(prayers).map(Number));
+  const max=Math.max(Number(day.slice(0,4)),new Date().getFullYear(),...Object.keys(prayers).map(Number));
   chooser.max=max+'-12-31';
   const select=id('saintYear');
   for(let y=2026;y<=max;y++){
@@ -131,7 +139,7 @@
   }
  }
  async function refresh(){
-  if(document.hidden||Date.now()-lastCheck<900000)return;
+  if(document.hidden||document.documentElement.classList.contains('waiting')||Date.now()-lastCheck<900000)return;
   lastCheck=Date.now();
   try{
    const response=await fetch(feed,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
@@ -147,14 +155,19 @@
    }
    for(const [md,names] of Object.entries(data.saints||{})){
     if(!Object.hasOwn(saints,md)||!Array.isArray(names)||!names.length||!names.every(valid))continue;
-    saints[md]=names;
-    delete sources[md];
+    // The daily feed can omit headings such as Pope, Blessed or Conversion.
+    // Keep the curated order and add newly published names only once.
+    const key=s=>norm(s).replace(/\s+/g,' ');
+    const rows=new Map(builtIn[md].map(n=>[key(n),n]));
+    for(const n of names)if(!rows.has(key(n)))rows.set(key(n),n);
+    saints[md]=[...rows.values()];
    }
    setRange();
    display();
    if(full)directory();
   }catch{/* Keep the bundled calendar and any previously loaded updates. */}
  }
+ document.addEventListener('shine-open',refresh,{once:true});
  refresh();
  function rollover(){
   refresh();
