@@ -17,10 +17,6 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
  header .utility{border:0;background:transparent}
  header .menu{width:auto;padding-inline:.85rem}
  header .menu svg{display:none}
- .phone-links{display:grid;grid-template-columns:repeat(4,auto);gap:0;align-items:stretch;background:var(--ink);padding:0 6px}
- body nav.phone-links>a{display:grid;place-items:center;min-height:46px;color:white;text-decoration:none;text-align:center;padding:5px 3px;font-size:.84rem;line-height:1.2}
- body nav.phone-links>a[aria-current]{color:#ffe0a2;box-shadow:inset 0 -3px #e5c688}
- .phone-links a:focus-visible{outline-offset:-3px}
  #notice .row{padding-block:.85rem;gap:.65rem}
  #notice p{font-size:.86rem;line-height:1.46}
  #notice .choices{width:100%;gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -74,8 +70,6 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
  .preferences button,footer .grid a{min-height:44px}
  footer .grid a{display:flex;align-items:center;overflow-wrap:anywhere}
  footer .fine .actions{gap:.7rem 1rem}
- .large nav.phone-links>a{display:grid}
- .large .phone-links{grid-template-columns:1fr 1fr}
  .large .hero .wrap,.large .hero .intro>.actions,.large .quick .wrap,.large #notice .choices{grid-template-columns:minmax(0,1fr)}
  .large .hero .portrait{display:none}
  .large .quick .wrap a+a{border-left:0;border-top:1px solid var(--line)}
@@ -88,16 +82,8 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
  header .brand{font-size:1rem}
  header .menu{padding-inline:.6rem;font-size:.8rem}
  header nav{gap:0}
- body nav.phone-links>a{font-size:.77rem}
  .paper{padding:1rem .85rem}
  .verse-line{min-height:2.4em}
-}
-@media screen and (min-width:761px){
- .phone-links{display:flex;justify-content:center;gap:2rem;background:var(--ink)}
- .large .phone-links{display:grid;grid-template-columns:1fr 1fr;gap:0}
- .large nav.phone-links>a{display:flex;justify-content:center}
- body nav.phone-links>a{display:flex;align-items:center;min-height:44px;color:white;text-decoration:none}
- body nav.phone-links>a[aria-current]{color:#ffe0a2;box-shadow:inset 0 -3px #e5c688}
 }
 @media print{.phone-links,#ministry-sponsor{display:none!important}}
 
@@ -105,10 +91,8 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
 @media screen{
  .site-bars{position:sticky;top:0;z-index:5;background:white}
  .site-bars header{position:static}
- html:root{scroll-padding-top:calc(var(--bars-height, 170px) + 8px)}
+ html:root{scroll-padding-top:calc(var(--bars-height, 126px) + 8px)}
  body :focus-visible{scroll-margin-top:0}
- .site-bars nav.phone-links>a{color:white;text-decoration:none}
- .site-bars nav.phone-links>a:focus-visible{outline-offset:-3px}
 }
 
 #ministry-sponsor{background:#fffaf0;color:#122f4b;border-block:1px solid #dfcfab;padding:1rem 0;margin:1.5rem auto 0}
@@ -141,3 +125,47 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
 .parish-gallery figure{margin:1rem auto;text-align:center}
 .parish-gallery figure img{display:block;width:100%;max-height:55vh;object-fit:contain}
 .parish-gallery figcaption{font-size:.9em}
+
+/* Short, one-time transitions. Content stays readable without animation. */
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ @keyframes shine-panel{from{transform:translateX(26px);opacity:.55}to{transform:none;opacity:1}}
+ @keyframes shine-section{from{transform:translateY(10px);opacity:.68}to{transform:none;opacity:1}}
+ @keyframes shine-rule-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ html:not(.use-still) #siteMenu[open]{animation:shine-panel .26s ease-out}
+ html:not(.use-still) #siteMenu[open] #menuItems section:first-child h3::after{
+  content:"";display:block;width:2.5rem;height:2px;margin-top:.4rem;background:#b2823c;
+  transform-origin:left;animation:shine-rule-in .36s .13s ease-out backwards
+ }
+ html:not(.use-still) .shine-reveal{animation:shine-section .45s ease-out}
+ html:not(.use-still) #menuItems a{transition:background-color .2s,color .2s}
+ html:not(.use-still) #menuItems a::after{transition:transform .2s}
+ html:not(.use-still) #menuItems a:is(:hover,:focus-visible)::after{transform:translateX(3px)}
+ html:not(.use-still) :is(.action,header .menu,.quick a):active{transform:scale(.975);transition:transform .1s}
+ html:not(.use-still) .quick a svg{transition:transform .24s ease-out}
+ html:not(.use-still) .quick a:is(:hover,:focus-visible) svg{transform:translateY(-3px)}
+}
+@media (prefers-reduced-motion:reduce){
+ :is(.action,.menu,.card):hover{transform:none}
+}
+.use-still :is(.action,.menu,.card):hover{transform:none}
+
+/* Keep the title and close button in view while the dialog scrolls.
+   Menu already has its own permanently visible header. */
+dialog:not(#siteMenu){
+ padding-top:0;
+ scroll-padding-top:5.5rem;
+}
+dialog:not(#siteMenu)>.row:first-child{
+ position:sticky;top:0;z-index:3;flex-wrap:nowrap;
+ padding-block:.8rem;background:var(--surface);
+ border-bottom:1px solid var(--line);
+}
+dialog:not(#siteMenu)>.row:first-child h2{
+ min-width:0;overflow-wrap:anywhere;line-height:1.15;
+ font-size:clamp(1.15rem,5vw,1.65rem);
+}
+dialog>.row:first-child .dismiss{flex:0 0 44px;margin-inline-start:auto}
+@media(max-height:500px){
+ dialog:not(#siteMenu)>.row:first-child{padding-block:.25rem}
+ dialog:not(#siteMenu)>.row:first-child h2{font-size:1.1rem}
+}
