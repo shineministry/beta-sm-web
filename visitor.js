@@ -381,7 +381,9 @@ menu.innerHTML=`
 document.body.append(menu);
 const filter=one('#menuFilter'),items=one('#menuItems'),trigger=one('header .menu');
 const groups=new Map();
-const shortcuts=[['Home','/','Start here'],['Daily Mass readings','/readings','Start here'],['Prayer Room','/prayer-room','Start here'],['Holy Rosary','/rosary','Start here']];
+// Use the four existing destinations in their original order.
+const shortcutBar=one('.phone-links');
+const shortcuts=Array.from(shortcutBar?.querySelectorAll('a')||[],a=>[a.textContent.trim(),a.getAttribute('href'),'Popular']);
 const added=new Set();
 for(const [title,url,group] of [...shortcuts,...pages]){
  if(added.has(url))continue;
@@ -394,8 +396,10 @@ for(const [title,url,group] of [...shortcuts,...pages]){
  const link=document.createElement('a');
  link.textContent=title;link.href=url;
  if(link.origin!==location.origin)link.className='outbound';
+ if(group==='Popular')link.dataset.alias=pages.find(page=>page[1]===url)?.[0]||'';
  groups.get(group).append(link);
 }
+shortcutBar?.remove();
 function markPage(){
  for(const link of items.querySelectorAll('a')){
   const current=link.origin===location.origin&&link.pathname===location.pathname&&link.hash===location.hash;
@@ -409,7 +413,7 @@ function filterMenu(){
  for(const [group,section] of groups){
   let visible=false;
   for(const a of section.querySelectorAll('a')){
-   const text=searchKey(group+' '+a.textContent);
+   const text=searchKey(group+' '+a.textContent+' '+(a.dataset.alias||''));
    a.hidden=!words.every(word=>text.includes(word));
    if(!a.hidden)visible=true;
   }
@@ -629,7 +633,7 @@ function addNews(){
  setInterval(refresh,30*60*1000);
 }
 addNews();
-// Keep anchor links and keyboard navigation below the actual height of all three rows.
+// Keep anchor links and keyboard navigation below the actual height of the ticker and header.
 const bars=one('.site-bars');
 if(bars){
  const measure=()=>root.style.setProperty('--bars-height',bars.offsetHeight+'px');
