@@ -5,11 +5,14 @@
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const root=document.documentElement;
  let i=0, timer,paused=false;
+ const counter=document.createElement('span');
+ counter.className='verse-count';counter.setAttribute('aria-hidden','true');
  function still(){return motion.matches||root.classList.contains('use-still')}
  function display(animate){
   clearTimeout(timer);
   const [line,ref]=lines[i];
-  byId('citation').textContent=ref;
+  counter.textContent=' · '+(i+1)+' / '+lines.length;
+  byId('citation').replaceChildren(ref,counter);
   byId('verseText').textContent=line+' · '+ref;
   play.hidden=still();
   play.textContent=paused?'Play':'Pause';
@@ -18,7 +21,7 @@
   function tick(){
    phrase.textContent=line.slice(0,n);
    phrase.classList.toggle('writing',n<line.length);
-   if(still()||paused||document.hidden)return;
+   if(still()||paused||document.hidden||document.querySelector('.shine-welcome'))return;
    if(n<line.length){n++;timer=setTimeout(tick,58)}
    else timer=setTimeout(()=>{i=(i+1)%lines.length;display(true)},4600);
   }
@@ -29,7 +32,8 @@
  play.onclick=()=>{paused=!paused;display(false)};
  motion.addEventListener('change',()=>display(false));
  document.addEventListener('visibilitychange',()=>display(false));
- new MutationObserver(()=>display(false)).observe(root,{attributes:true,attributeFilter:['class']});
+ let previous=still();
+ new MutationObserver(()=>{if(previous!==still()){previous=still();display(false)}}).observe(root,{attributes:true,attributeFilter:['class']});
  const greeting=document.querySelector('.shine-welcome');
  if(greeting){
   display(false);
