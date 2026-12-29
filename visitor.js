@@ -110,6 +110,13 @@ function watchNetwork(){
  document.addEventListener('load',networkEvent,true);
  document.addEventListener('error',networkEvent,true);
 }
+// The welcome may still be pending in a background tab. Always recheck
+// the current consent when it ends, including after an early dismissal.
+function resumeAdvertising(){
+ if(!adStarted&&!document.hidden)advertising(choice?.ads===true);
+}
+document.addEventListener('shine-welcome-end',resumeAdvertising);
+document.addEventListener('visibilitychange',resumeAdvertising);
 function advertising(allowed){
  status.consent=allowed?'On':'Off · review Cookie settings in the footer';
  adReport();
@@ -122,12 +129,18 @@ function advertising(allowed){
   }
   return;
  }
+ if(document.hidden||one('.shine-welcome'))return;
  // The provider includes the full page URL in its request. Avoid private parameters.
  if(adStarted||location.hash.startsWith('#preview='))return;
  for(const key of new URLSearchParams(location.search).keys()){
   if(!['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].includes(key))return;
  }
  adStarted=true;
+ // A restored page can already have a live footer. Keep it and its close
+ // control hidden for the whole greeting, including the fade-out.
+ const welcomeStyle=document.createElement('style');
+ welcomeStyle.textContent='body:has(.shine-welcome) :is(#ministry-sponsor,[data-shine-ad-dock]){opacity:0!important;visibility:hidden!important;pointer-events:none!important}';
+ document.head.append(welcomeStyle);
  status.loader='Requested';
  watchNetwork();
  const slot=document.createElement('aside');
@@ -198,6 +211,7 @@ function advertising(allowed){
    let dock=outer;
    while(dock&&dock!==document.body&&getComputedStyle(dock).position!=='fixed')dock=dock.parentElement;
    if(!dock||dock===document.body)continue;
+   dock.setAttribute('data-shine-ad-dock','');
    const rect=outer.getBoundingClientRect();
    const inner=delivery.getBoundingClientRect();
    const view=window.visualViewport;
@@ -267,6 +281,7 @@ function advertising(allowed){
  // Keep the unit within the initial viewport, including on long prayers.
  one('#main').before(slot);
  checkPlacement();
+ document.addEventListener('shine-welcome-end',schedule);
  resize?.observe(unit);
  const frameChanged=records=>records.some(r=>r.target.tagName==='IFRAME'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.tagName==='IFRAME'||n.querySelector('iframe'))));
  new MutationObserver(records=>{if(frameChanged(records))schedule()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','hidden','style']});
