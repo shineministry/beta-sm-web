@@ -64,10 +64,11 @@
   greeting.append(seal,label,'Shine Ministry');
   (root.classList.contains("waiting") ? panel : document.body).appendChild(greeting);
   const events=['pointerdown','keydown','wheel','touchstart','pagehide'];
-  function dismiss(){
+  function dismiss(event){
    clearTimeout(timer);
    for(const event of events)window.removeEventListener(event,dismiss,true);
    greeting.remove();
+   if(event?.type!=='pagehide')document.dispatchEvent(new Event('shine-welcome-end'));
   }
   const timer=setTimeout(dismiss,2000);
   for(const event of events)window.addEventListener(event,dismiss,{capture:true,passive:true});
@@ -93,7 +94,7 @@
   root.classList.remove('waiting');
   document.dispatchEvent(new Event('shine-open'));
   welcome();
-  for(const src of ['/ministry.js?v=23','/visitor.js?v=23']){
+  for(const src of ['/ministry.js?v=23','/visitor.js?v=24']){
    const s=document.createElement('script');s.async=false;s.src=src;document.head.append(s);
   }
   if(location.hash){
