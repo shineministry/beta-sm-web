@@ -1,0 +1,47 @@
+/* Homepage additions inherit the visitor's reading preferences. */
+.almanac,.selections{overflow-wrap:anywhere}
+.almanac{margin-top:clamp(1rem,3vw,2.5rem);border:1px solid var(--line);border-radius:1.15rem;overflow:hidden;background:white}
+.dispatch,.today-grid,.contemplate,.picks{display:grid;align-items:stretch}
+.dispatch{grid-template-columns:1fr auto;align-items:center;gap:.4rem 1rem;background:#fbf6e8;color:var(--ink);font-size:.92rem;padding:.7rem 3%}
+.dispatch strong{color:#734810}
+.dispatch button{border:0;background:transparent;color:var(--blue);font-weight:600;min-height:44px;text-decoration:underline;text-underline-offset:.25em}
+.today-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.today-grid>div,.contemplate article,.picks a{padding:clamp(1.25rem,3vw,2.6rem)}
+.occasion{align-self:center}
+.almanac h2,.selections h2{font:600 clamp(1.7rem,3vw,2.55rem)/1.16 var(--serif);margin:.55rem 0 .85rem;text-wrap:balance}
+.almanac h3,.picks strong{font:600 clamp(1.3rem,2vw,1.65rem)/1.25 var(--serif);margin:.55rem 0 .9rem}
+.almanac p{max-width:48ch;margin-bottom:1rem}
+.almanac a,.picks a span:last-child{font-weight:600;text-underline-offset:.28em}
+.feast{color:white;background:radial-gradient(ellipse at 95% 0%,#285477,#122f4b 78%);border-top:3px solid var(--gold)}
+.feast .kicker,.feast a,.feast strong{color:#f4dba7}
+.feast strong:not([hidden]){display:block;font:italic 2.45rem/1.1 var(--serif);margin-top:.6rem}
+.contemplate{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.contemplate article+article{border-left:1px solid var(--line)}
+.selections{padding-block:2rem}
+.picks{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.5rem}
+.picks a{display:flex;flex-direction:column;align-items:flex-start;color:var(--ink);background:white;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:.7rem;text-decoration:none}
+.picks a span:last-child{margin-top:auto;color:var(--blue);text-decoration:underline}
+.picks a:is(:hover,:focus-visible){border-color:var(--blue)}
+.verse-count{font-variant-numeric:tabular-nums;color:#f5dcaa;font-size:.85em}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ html:not(.use-still):not(.use-contrast) .shine-welcome .welcome-seal:after{content:'';position:absolute;inset:-.65rem;border:1px solid #f4dba7;border-radius:50%;animation:halo 1.45s ease-out both}
+ @keyframes halo{from{transform:scale(.92);opacity:0}40%{opacity:.9}to{transform:scale(1.16);opacity:0}}
+ html:not(.use-still) .picks a{transition:box-shadow .25s,border-color .25s}
+ .picks a:hover{box-shadow:0 .5rem 1.2rem #122f4b12}
+}
+@media(max-width:780px){
+ .today-grid,.dispatch,.contemplate,.picks{grid-template-columns:minmax(0,1fr)}
+ .dispatch{padding:1rem 1.25rem .4rem}
+ .dispatch button{justify-self:start;padding:0;text-align:left}
+ .contemplate article+article{border-left:0;border-top:1px solid var(--line)}
+ .feast strong:not([hidden]){font-size:1.9rem}
+ .picks{gap:.65rem}
+}
+.large :is(.today-grid,.dispatch,.contemplate,.picks){grid-template-columns:minmax(0,1fr)}
+.use-contrast :is(.almanac,.dispatch,.feast,.picks a){background:white;color:black;border-color:black}
+.use-contrast :is(.almanac,.picks,.verse-controls) *{color:inherit}
+.ministry-news .news-window,.ministry-news .headline-target{grid-column:2;grid-row:1}
+.ministry-news .headline-target{position:relative;width:100%;min-width:0;align-self:stretch}
+.ministry-news .headline-target:focus-visible{outline:2px solid #f6d69a;outline-offset:-3px}
+#newsDialog p{padding:1rem;background:#fbf6e8;color:#122f4b;border-inline-start:3px solid #b98433}
+#newsDialog li small{font-weight:600;letter-spacing:.025em}
