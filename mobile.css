@@ -148,3 +148,24 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
  :is(.action,.menu,.card):hover{transform:none}
 }
 .use-still :is(.action,.menu,.card):hover{transform:none}
+
+/* Keep the title and close button in view while the dialog scrolls.
+   Menu already has its own permanently visible header. */
+dialog:not(#siteMenu){
+ padding-top:0;
+ scroll-padding-top:5.5rem;
+}
+dialog:not(#siteMenu)>.row:first-child{
+ position:sticky;top:0;z-index:3;flex-wrap:nowrap;
+ padding-block:.8rem;background:var(--surface);
+ border-bottom:1px solid var(--line);
+}
+dialog:not(#siteMenu)>.row:first-child h2{
+ min-width:0;overflow-wrap:anywhere;line-height:1.15;
+ font-size:clamp(1.15rem,5vw,1.65rem);
+}
+dialog>.row:first-child .dismiss{flex:0 0 44px;margin-inline-start:auto}
+@media(max-height:500px){
+ dialog:not(#siteMenu)>.row:first-child{padding-block:.25rem}
+ dialog:not(#siteMenu)>.row:first-child h2{font-size:1.1rem}
+}

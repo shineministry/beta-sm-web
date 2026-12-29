@@ -1,4 +1,4 @@
-"""Collect dated story links from Catholic publishers for the last seven days."""
+"""Collect dated story links from Catholic publishers for the last 30 days."""
 import html
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -40,7 +40,7 @@ def parse(raw, now, host):
             date = parsedate_to_datetime(item.findtext('pubDate') or '').astimezone(timezone.utc)
         except (ValueError, TypeError, OverflowError):
             continue
-        if now - timedelta(days=7) < date <= now + timedelta(minutes=10):
+        if now - timedelta(days=30) < date <= now + timedelta(minutes=10):
             stories.append(dict(title=title, url=link, date=date.isoformat(), source=SOURCES[host]))
     return stories
 
@@ -64,11 +64,11 @@ def combine(stories, now):
     seen = set()
     for story in sorted(stories, key=lambda x: x['date'], reverse=True):
         source = story.get('source', 'Vatican News')
-        if source not in groups or not now - timedelta(days=7) < datetime.fromisoformat(story['date']) <= now + timedelta(minutes=10):
+        if source not in groups or not now - timedelta(days=30) < datetime.fromisoformat(story['date']) <= now + timedelta(minutes=10):
             continue
         title = re.sub(r'[\W_]+', '', story['title'].casefold())
         url = story['url'].split('#')[0].split('?')[0].rstrip('/')
-        if not title or {url, title} & seen or len(groups[source]) >= 24:
+        if not title or {url, title} & seen or len(groups[source]) >= 100:
             continue
         seen.update((url, title))
         groups[source].append(dict(story, source=source))

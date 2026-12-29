@@ -517,7 +517,7 @@ function addNews(){
  dialog.id='newsDialog';
  dialog.setAttribute('aria-labelledby','newsTitle');
  dialog.innerHTML=`<div class="row"><h2 id="newsTitle">Catholic News</h2><button class="dismiss" type="button" aria-label="Close headlines">×</button></div>
- <p></p><ol></ol><small>Headlines from the past seven days · Open a story to visit its publisher.</small>`;
+ <p></p><ol></ol><small>Headlines from the past 30 days · Open a story to visit its publisher.</small>`;
  dialog.querySelector('p').textContent=announcement;
  const strip=banner.querySelector('.news-strip'),pause=banner.querySelector('.news-pause');
  const open=banner.querySelector('.news-open');
@@ -529,7 +529,7 @@ function addNews(){
  one('header').before(banner);
  document.body.append(dialog);
  const publishers=new Map([["vaticannews.va","Vatican News"],["indiancatholicmatters.org","Indian Catholic Matters"],["catholicoutlook.org","Catholic Outlook"],["catholicreview.org","Catholic Review"],["irishcatholic.com","The Irish Catholic"],["scross.co.za","The Southern Cross"],["catholicweekly.com.au","The Catholic Weekly"],["cruxnow.com","Crux"],["catholicradionetwork.org","Catholic Radio Network"]]);
- const week=7*86400000,historyKey='shine.headlines.v2';
+ const archiveAge=30*86400000,historyKey='shine.headlines.v2';
  let stories=[],busy=false,paused=false,active=false,memory=[];
  function historyItems(){
   let records=read(historyKey);
@@ -551,7 +551,7 @@ function addNews(){
    const domain=url.hostname.replace(/^www\./,''),source=publishers.get(domain);
    if(!source||url.protocol!=='https:'||url.port||url.username||url.password||url.pathname==='/'||
      (source==='Vatican News'&&!url.pathname.startsWith('/en/'))||
-     !Number.isFinite(time)||time<=Date.now()-week||time>Date.now()+600000)return;
+     !Number.isFinite(time)||time<=Date.now()-archiveAge||time>Date.now()+600000)return;
    const title=x.title.trim(),key=title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
    const path=domain+url.pathname.replace(/\/+$/,'');
    if(key)return {title,key,path,url:url.href,source,time};
@@ -560,7 +560,7 @@ function addNews(){
  function available(){
   const titles=new Set(),paths=new Set();
   return stories.filter(s=>{
-   if(s.time<=Date.now()-week||titles.has(s.key)||paths.has(s.path))return false;
+   if(s.time<=Date.now()-archiveAge||titles.has(s.key)||paths.has(s.path))return false;
    titles.add(s.key);paths.add(s.path);return true;
   });
  }
@@ -578,14 +578,24 @@ function addNews(){
   if(active||paused||dialog.open||document.hidden)return;
   const seen=historyItems(),fresh=available();
   const unseen=fresh.filter(s=>!seen.some(x=>x.key===s.key||x.path===s.path));
-  const story=unseen.find(s=>s.source!==seen[seen.length-1]?.source)||unseen[0];
+  let story=unseen.find(s=>s.source!==seen[seen.length-1]?.source)||unseen[0];
+  // After all available stories have appeared, move the oldest viewed
+  // story to the back of the queue. New arrivals always take priority.
+  if(!story&&fresh.length){
+   const byKey=new Map(fresh.map(s=>[s.key,s]));
+   const byPath=new Map(fresh.map(s=>[s.path,s]));
+   for(const record of seen){
+    story=byKey.get(record.key)||byPath.get(record.path);
+    if(story)break;
+   }
+  }
   if(!story){
    remember(seen);
-   strip.textContent=fresh.length?'You’re up to date. Open Catholic News to read all stories.':announcement;
+   strip.textContent=announcement;
    pause.hidden=true;
    return;
   }
-  remember([...seen,{key:story.key,path:story.path,source:story.source,until:story.time+week}]);
+  remember([...seen.filter(x=>x.key!==story.key&&x.path!==story.path),{key:story.key,path:story.path,source:story.source,until:story.time+archiveAge}]);
   active=true;
   pause.hidden=false;setPause(false);
   const item=document.createElement('span');
