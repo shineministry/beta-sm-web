@@ -1,0 +1,51 @@
+/* Decorative palettes. Keep text, form controls and reading preferences intact. */
+@media screen and (forced-colors:none){
+ html[data-tone="green"]{--deep:#103832;--lit:#246050;--wash:#edf5ef;--accent:#25634f}
+ html[data-tone="violet"]{--deep:#2a1c43;--lit:#614782;--wash:#f3eff9;--accent:#694683}
+ html[data-tone="rose"]{--deep:#49223b;--lit:#874364;--wash:#fbf0f3;--accent:#913c5b}
+ html[data-tone="gold"]{--deep:#142944;--lit:#345677;--wash:#fbf7ed;--accent:#805819}
+ html[data-tone="red"]{--deep:#481522;--lit:#913333;--wash:#fcf1ec;--accent:#962e30}
+ html[data-tone="passion"]{--deep:#211d21;--lit:#46292e;--wash:#f2efef;--accent:#802637}
+ html[data-tone="vigil"]{--deep:#171c29;--lit:#323849;--wash:#eff0f3;--accent:#414967}
+ html[data-tone]:not(.use-contrast){--blue:var(--accent);background:var(--wash)}
+ html[data-tone]:not(.use-contrast) :is(.ministry-news,footer){background:var(--deep)}
+ html[data-tone]:not(.use-contrast) :is(.hero,.feast,.chapel,.votive,.daily .rosary){
+  background:radial-gradient(ellipse at 75% 34%,var(--lit),transparent 65%),var(--deep);color:white
+ }
+ html[data-tone]:not(.use-contrast) :is(.paper,.almanac){border-top:3px solid var(--accent)}
+ html[data-tone]:not(.use-contrast) .hero{position:relative;isolation:isolate}
+ html[data-tone]:not(.use-contrast) .hero:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:repeating-radial-gradient(circle at 75% 40%,transparent 0 59px,#ffffff0a 60px 61px,transparent 62px 88px)
+ }
+ html[data-season="star"]:not(.use-contrast) .hero:before{
+  background:radial-gradient(circle at 15% 23%,#fbe6ae88 0 1px,transparent 1.8px) 0 0/143px 137px,
+   radial-gradient(circle at 87% 45%,#fff5cd66 0 1px,transparent 1.6px) 0 0/191px 181px
+ }
+ html[data-season="dawn"]:not(.use-contrast) .hero:before{
+  background:repeating-conic-gradient(from 6deg at 74% 66%,#ffeca410 0deg 3deg,transparent 4deg 13deg)
+ }
+ html[data-tone="passion"]:not(.use-contrast) .hero:before{display:none}
+ html[data-tone="passion"]:not(.use-contrast) .portrait{filter:saturate(.38)}
+ html[data-season="lily"]:not(.use-contrast) :is(.hero,.feast){--lit:#345d8d;--deep:#132e52}
+}
+.season-stamp{display:flex;align-items:center;gap:1rem;font:600 1.08rem/1.35 var(--serif);overflow-wrap:anywhere}
+.season-stamp svg{width:5rem;flex:none;height:auto}
+.occasion>.season-stamp{color:var(--blue);margin-bottom:1.15rem;border-bottom:1px solid var(--line);padding-bottom:.8rem}
+footer .season-stamp{justify-content:center;text-align:center;color:#f8dfaf;margin-bottom:1.8rem;padding-bottom:1.3rem;border-bottom:1px solid #ffffff36}
+.use-contrast .season-stamp svg{display:none}
+.use-contrast footer .season-stamp{color:white}
+@media(max-width:480px){
+ .season-stamp{gap:.65rem;font-size:1rem}
+ .season-stamp svg{width:4.25rem}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ html:not(.use-still):not(.use-contrast) .season-stamp .ember{animation:lit-flame 1.4s ease-in-out alternate 3}
+ html:not(.use-still):not(.use-contrast) .season-stamp .sunrise{animation:lit-rise 1.75s ease-out both}
+ html:not(.use-still):not(.use-contrast) .season-stamp .celestial{animation:lit-star 2s ease-in-out 2;transform-origin:48px 30px}
+ @keyframes lit-flame{to{transform:skewX(-5deg) scaleY(.88);opacity:.83}}
+ @keyframes lit-rise{from{transform:translateY(10px);opacity:.15}}
+ @keyframes lit-star{50%{transform:scale(.84);opacity:.68}}
+}
+@media print{.season-stamp{display:none}}
+.season-stamp small{display:block;color:inherit;font:500 .84rem/1.5 Inter,Arial,sans-serif;margin-top:.18rem}
