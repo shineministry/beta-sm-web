@@ -1,0 +1,39 @@
+.shrine{margin:clamp(1rem,4vw,3rem) auto;max-width:65rem;overflow-wrap:anywhere;background:var(--surface,#fff);border-radius:1.2rem;border:1px solid var(--line);overflow:hidden}
+.shrine [hidden]{display:none!important}
+.votive{text-align:center;background:radial-gradient(ellipse at 50% 12%,#264f71,#102943 72%);color:white;padding:2rem 5%}
+.votive .kicker,.votive small{color:#f6dfa9}
+.votive h1{font:600 clamp(2.2rem,6vw,4rem)/1.1 var(--serif);margin:.55rem 0 1rem}
+.votive p{font:italic 1.22rem/1.5 var(--serif);max-width:38ch;margin:0 auto}
+.votive .primary{background:#efd299;color:#122f4b}
+.votive #intention:not(:empty){margin-bottom:.8rem}
+.candle-actions,.wall-heading{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.8rem;margin:1.3rem auto}
+.shrine .action{justify-content:center;min-height:44px;text-align:center;white-space:normal}
+.wax,.little-candle{position:relative;width:2.5rem;height:4.7rem;margin:3rem auto 1.6rem;border-radius:50% 50% 15% 15%/8% 8% 4% 4%;background:linear-gradient(90deg,#c59c5b,#fcecc9 20%,#fff8e6 50%,#eac88c);box-shadow:0 6px 0 -2px #c09957}
+.wax:before{content:'';position:absolute;left:48%;top:-.5rem;height:.75rem;width:4%;background:#93734a}
+#flame,.little-candle:before{content:'';position:absolute;bottom:calc(100% + .26rem);width:46%;height:43%;left:27%;border-radius:85% 15% 60% 40%/80% 35% 65% 20%;transform:rotate(-12deg);background:radial-gradient(ellipse at 45% 72%,white,#ffe796 40%,#fe992b 76%);box-shadow:0 0 1rem .34rem #ffbe43aa,0 0 3rem 1rem #ffad3366;transform-origin:bottom}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.use-still) #flame{animation:candlelight 2.4s ease-in-out infinite alternate}
+ @keyframes candlelight{50%{transform:rotate(-6deg) scale(.93,1.08)}100%{transform:rotate(-15deg) scale(1.05,.95)}}
+}
+#community-candles{padding:clamp(1.1rem,4vw,3rem)}
+.shrine h2,.shrine h3,.shrine h4{font-family:var(--serif);line-height:1.2;margin:.6rem 0}
+.shrine h2{font-size:clamp(1.7rem,4vw,2.4rem)}
+.shrine h3{font-size:1.45rem}
+.wall-note,.wall-help{font-size:.92rem;margin:.75rem 0 1.1rem}
+.wall-help{margin:1.6rem 0 0}
+#candleForm{background:#fbf7ee;color:#122f4b;border:1px solid #e6d6ad;padding:clamp(1rem,3vw,2rem);border-radius:1rem}
+#candleForm label{display:block;font-weight:600;margin:.9rem 0 .4rem}
+#candleName,#candlePrayer{padding:.75rem;border-radius:.5rem;border:1px solid #718192;color:#122f4b;background:white;font:inherit;font-size:max(16px,1rem);width:100%;resize:vertical}
+#candleForm .publish-ok{display:flex;align-items:center;gap:.75rem;margin-bottom:1.1rem}
+#publicOkay{flex:none;width:1.3rem;height:1.3rem}
+.wall-heading{justify-content:space-between}
+#candleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
+#candleGrid article{background:#122f4b;color:white;border-radius:.85rem;padding:1.2rem;display:flex;flex-direction:column;align-items:center;text-align:center}
+.little-candle{width:1.15rem;height:2rem;margin:1.5rem auto .7rem}
+#candleGrid h4{color:#f6dfa9;font-size:1.15rem}
+#candleGrid p{margin-bottom:1rem;white-space:pre-wrap}
+#candleGrid small:first-of-type{margin-top:auto;margin-bottom:.6rem}
+#older,.shrine [role=status]:not(:empty){margin-top:1rem}
+.shrine button:disabled{opacity:.75;cursor:default}
+.use-contrast :is(.votive,#candleGrid article,#candleForm){background:white;color:black;border:1px solid}
+.use-contrast .shrine :is(.kicker,small,h4,.action){background:white;color:black;border-color:black}
