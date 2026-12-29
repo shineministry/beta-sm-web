@@ -642,6 +642,19 @@ if(bars){
  else window.addEventListener('resize',measure);
 }
 restore(history.state?.shineView);
+// Animate only newly encountered sections further down the page.
+if('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches){
+ const reveal=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   reveal.unobserve(entry.target);
+   if(!root.classList.contains('use-still'))entry.target.classList.add('shine-reveal');
+  }
+ });
+ for(const block of all('.today-grid,.contemplate,.picks,.companions,.daily,.pathways,.community,.directory section,.chapel-home')){
+  if(block.getBoundingClientRect().top>=innerHeight)reveal.observe(block);
+ }
+}
 
 for(const b of all('[data-open]')){b.hidden=false;b.onclick=()=>openPanel(b.dataset.open)}
 for(const b of all('.dismiss'))b.onclick=()=>b.closest('dialog').close();

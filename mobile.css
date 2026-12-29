@@ -125,3 +125,26 @@ html.has-sponsor{--ad-space:calc(110px + env(safe-area-inset-bottom,0px));scroll
 .parish-gallery figure{margin:1rem auto;text-align:center}
 .parish-gallery figure img{display:block;width:100%;max-height:55vh;object-fit:contain}
 .parish-gallery figcaption{font-size:.9em}
+
+/* Short, one-time transitions. Content stays readable without animation. */
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ @keyframes shine-panel{from{transform:translateX(26px);opacity:.55}to{transform:none;opacity:1}}
+ @keyframes shine-section{from{transform:translateY(10px);opacity:.68}to{transform:none;opacity:1}}
+ @keyframes shine-rule-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ html:not(.use-still) #siteMenu[open]{animation:shine-panel .26s ease-out}
+ html:not(.use-still) #siteMenu[open] #menuItems section:first-child h3::after{
+  content:"";display:block;width:2.5rem;height:2px;margin-top:.4rem;background:#b2823c;
+  transform-origin:left;animation:shine-rule-in .36s .13s ease-out backwards
+ }
+ html:not(.use-still) .shine-reveal{animation:shine-section .45s ease-out}
+ html:not(.use-still) #menuItems a{transition:background-color .2s,color .2s}
+ html:not(.use-still) #menuItems a::after{transition:transform .2s}
+ html:not(.use-still) #menuItems a:is(:hover,:focus-visible)::after{transform:translateX(3px)}
+ html:not(.use-still) :is(.action,header .menu,.quick a):active{transform:scale(.975);transition:transform .1s}
+ html:not(.use-still) .quick a svg{transition:transform .24s ease-out}
+ html:not(.use-still) .quick a:is(:hover,:focus-visible) svg{transform:translateY(-3px)}
+}
+@media (prefers-reduced-motion:reduce){
+ :is(.action,.menu,.card):hover{transform:none}
+}
+.use-still :is(.action,.menu,.card):hover{transform:none}
