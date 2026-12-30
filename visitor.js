@@ -78,43 +78,60 @@ let adStarted=false;
 
 const mobileAdView=matchMedia('(max-width:760px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
 const promoDismissKey='shine.mobile-ministry.dismissed.v1';
-let promoDismissed=false;
+let promoDismissed=false,promoTimer=null;
+const promoInterval=5*60*1000;
 try{promoDismissed=sessionStorage.getItem(promoDismissKey)==='1'}catch{}
 const promoStyle=document.createElement('style');
 promoStyle.textContent=`
 #shine-mobile-ministry{display:none}
 @media (max-width:760px), (max-width:1024px) and (hover:none) and (pointer:coarse){
  #ministry-sponsor,[data-shine-ad-dock]{display:none!important}
- #shine-mobile-ministry{box-sizing:border-box;position:fixed;inset:auto auto env(safe-area-inset-bottom,0px) 50%;transform:translateX(-50%);z-index:18;display:block;width:min(320px,100%);min-height:100px;max-width:100%;border:1px solid var(--promo-accent,#d6bd82);border-radius:3px;background:var(--promo-bg,#122f4b);color:var(--promo-fg,#fff);box-shadow:0 -4px 18px #0004;font-family:system-ui,sans-serif}
- #shine-mobile-ministry .ministry-promo-creative{box-sizing:border-box;width:100%;min-height:100px;display:grid;grid-template-columns:78px minmax(0,1fr);align-items:stretch;gap:0;margin:0;padding:0;border:0;border-radius:2px;background:none;color:inherit;text-align:left;cursor:pointer;overflow:hidden;font:inherit}
- #shine-mobile-ministry .ministry-promo-emblem{position:relative;display:grid;place-items:center;align-content:center;gap:5px;min-height:100px;color:var(--promo-accent,#f5d894);background:radial-gradient(ellipse at 50% 40%,#ffffff24,transparent 65%),#00000012;border-right:1px solid #ffffff28;overflow:hidden}
- #shine-mobile-ministry .ministry-promo-symbol{display:grid;place-items:center;box-sizing:border-box;width:48px;height:48px;border:1px solid currentColor;border-radius:50%;font:36px/1 Georgia,serif;text-align:center;box-shadow:0 0 0 5px #ffffff12}
- #shine-mobile-ministry img{width:24px;height:24px;object-fit:contain;background:white;border-radius:4px}
- #shine-mobile-ministry .ministry-promo-copy{min-width:0;display:grid;align-content:center;justify-items:start;gap:3px;padding:7px 10px;overflow-wrap:anywhere}
- #shine-mobile-ministry small{color:var(--promo-accent,#f5d894);font-size:10px;letter-spacing:.035em;font-weight:750;line-height:1.15}
- #shine-mobile-ministry strong{font-family:Georgia,serif;font-size:16px;font-weight:700;line-height:1.16;color:inherit}
- #shine-mobile-ministry .ministry-promo-action{font-size:11.5px;line-height:1.24}
- #shine-mobile-ministry .ministry-promo-cta{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;padding:4px 9px;margin-top:1px;border-radius:3px;background:var(--promo-accent,#f5d894);color:var(--promo-cta-fg,#122f4b);font:700 10px/1.2 system-ui,sans-serif}
- #shine-mobile-ministry .ministry-promo-close{position:absolute;top:-35px;right:0;width:44px;height:44px;display:grid;place-items:center;align-items:center;justify-items:center;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;font:25px/1 system-ui,sans-serif;z-index:1}
- #shine-mobile-ministry .ministry-promo-x{width:28px;height:28px;display:grid;place-items:center;box-sizing:border-box;border:1px solid #fff9;border-radius:50%;background:#25282c;color:#fff;box-shadow:0 2px 6px #0005;font:25px/1 system-ui,sans-serif;padding-bottom:2px}
- #shine-mobile-ministry[data-theme="mercy"]{--promo-bg:linear-gradient(120deg,#692132,#3b132b);--promo-fg:#fff9f3;--promo-accent:#f5d0ac}
- #shine-mobile-ministry[data-theme="hope"]{--promo-bg:linear-gradient(135deg,#fbf2da,#f1dba0);--promo-fg:#382d16;--promo-accent:#72511d;--promo-cta-fg:#fff}
- #shine-mobile-ministry[data-theme="peace"]{--promo-bg:linear-gradient(135deg,#173e3a,#092d2b);--promo-fg:#f6fff8;--promo-accent:#bbdec2}
- #shine-mobile-ministry[data-theme="mary"]{--promo-bg:linear-gradient(135deg,#dcecfb,#b9d1f2);--promo-fg:#102f55;--promo-accent:#234c7b;--promo-cta-fg:#fff}
- #shine-mobile-ministry[data-theme="faith"]{--promo-bg:linear-gradient(135deg,#203f66,#10263e);--promo-fg:#fff;--promo-accent:#ffe1a0}
- #shine-mobile-ministry[data-theme="renewal"]{--promo-bg:linear-gradient(135deg,#49254f,#2e2045);--promo-fg:#fffaff;--promo-accent:#f4d0f0}
- #shine-mobile-ministry[data-theme="hope"] strong,#shine-mobile-ministry[data-theme="mary"] strong{font-style:italic}
- #shine-mobile-ministry :is(a,button):focus-visible{outline:2px solid #f5d894;outline-offset:-3px}
+ #shine-mobile-ministry{box-sizing:border-box;position:fixed;inset:auto auto env(safe-area-inset-bottom,0px) 50%;transform:translateX(-50%);z-index:18;display:block;width:min(320px,100%);min-height:100px;max-width:100%;border:1px solid #c6c6c6;border-radius:0;background:#fff;color:#161616;box-shadow:0 -3px 12px #0005;font-family:Arial,system-ui,sans-serif}
+ #shine-mobile-ministry .ministry-promo-creative{position:relative;box-sizing:border-box;width:100%;min-height:100px;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:stretch;gap:0;margin:0;padding:0;border:0;border-radius:0;background:var(--promo-bg,#fff);color:var(--promo-fg,#171717);text-align:left;cursor:pointer;overflow:hidden;font:inherit}
+ #shine-mobile-ministry .ministry-promo-emblem{position:relative;min-height:100px;overflow:hidden;background:var(--promo-accent,#283f6b)}
+ #shine-mobile-ministry .ministry-promo-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+ #shine-mobile-ministry .ministry-promo-symbol{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:50px/1 Georgia,serif;text-shadow:0 2px 6px #0006}
+ #shine-mobile-ministry .ministry-promo-photo:not([hidden])+.ministry-promo-symbol{visibility:hidden}
+ #shine-mobile-ministry .ministry-promo-copy{position:relative;min-width:0;display:grid;align-content:center;justify-items:start;gap:3px;padding:7px 8px;overflow-wrap:anywhere;z-index:1}
+ #shine-mobile-ministry .ministry-promo-brand{display:flex;align-items:center;gap:4px;color:inherit;font:700 9px/1.1 Arial,sans-serif;letter-spacing:.03em}
+ #shine-mobile-ministry .ministry-promo-logo{width:12px;height:12px;object-fit:contain;border-radius:2px;background:#fff}
+ #shine-mobile-ministry .ministry-promo-disclosure{position:absolute;top:3px;right:4px;box-sizing:border-box;padding:2px 4px;background:#fff;color:#5a5a5a;border:1px solid #ddd;font:9px/1 Arial,sans-serif;z-index:2;pointer-events:none}
+ #shine-mobile-ministry strong{font:800 17px/1.05 Arial,system-ui,sans-serif;letter-spacing:-.3px;color:inherit}
+ #shine-mobile-ministry .ministry-promo-action{font:11px/1.18 Arial,system-ui,sans-serif;max-width:100%}
+ #shine-mobile-ministry .ministry-promo-cta{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;padding:5px 12px;margin-top:1px;border-radius:2px;background:var(--promo-accent,#164dc0);color:#fff;font:800 10px/1 Arial,sans-serif;letter-spacing:.04em}
+ #shine-mobile-ministry .ministry-promo-close{position:absolute;top:-35px;right:0;width:44px;height:44px;display:grid;place-items:center;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#202124;cursor:pointer;z-index:3}
+ #shine-mobile-ministry .ministry-promo-x{width:28px;height:28px;display:grid;place-items:center;box-sizing:border-box;border:1px solid #c8c8c8;border-radius:50%;background:#fff;color:#202124;box-shadow:0 1px 5px #0004;font:24px/1 Arial,sans-serif;padding-bottom:2px}
+ #shine-mobile-ministry[data-theme="mercy"]{--promo-bg:#fff2ee;--promo-fg:#351311;--promo-accent:#a51d35}
+ #shine-mobile-ministry[data-theme="hope"]{--promo-bg:#fff8e4;--promo-fg:#412c12;--promo-accent:#9f5d00}
+ #shine-mobile-ministry[data-theme="peace"]{--promo-bg:#eefbf2;--promo-fg:#173a24;--promo-accent:#176746}
+ #shine-mobile-ministry[data-theme="mary"]{--promo-bg:#f0f6ff;--promo-fg:#173757;--promo-accent:#194b98}
+ #shine-mobile-ministry[data-theme="faith"]{--promo-bg:#152e4e;--promo-fg:#fff;--promo-accent:#1f61b0}
+ #shine-mobile-ministry[data-theme="renewal"]{--promo-bg:#f9f1fb;--promo-fg:#45274e;--promo-accent:#793988}
+ #shine-mobile-ministry[data-layout="right"] .ministry-promo-creative{grid-template-columns:minmax(0,1fr) 104px}
+ #shine-mobile-ministry[data-layout="right"] .ministry-promo-emblem{grid-column:2;grid-row:1}
+ #shine-mobile-ministry[data-layout="right"] .ministry-promo-copy{grid-column:1;grid-row:1}
+ #shine-mobile-ministry[data-layout="poster"] .ministry-promo-creative{grid-template-columns:1fr;color:#fff}
+ #shine-mobile-ministry[data-layout="poster"] .ministry-promo-emblem{position:absolute;inset:0}
+ #shine-mobile-ministry[data-layout="poster"] .ministry-promo-photo{object-position:center 30%}
+ #shine-mobile-ministry[data-layout="poster"] .ministry-promo-creative:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b1425f5 0%,#0b1425d9 48%,#0b142518 100%);pointer-events:none}
+ #shine-mobile-ministry[data-layout="poster"] .ministry-promo-copy{width:min(222px,84%);padding-inline:10px}
+ #shine-mobile-ministry :is(button):focus-visible{outline:2px solid #045ac6;outline-offset:-3px}
+ #shine-mobile-ministry-dialog .promo-prayer{padding:1rem;background:#edf3f9;border-radius:8px;color:#122f4b}
  html.has-mobile-ministry{scroll-padding-bottom:calc(158px + env(safe-area-inset-bottom,0px))}
  html.has-mobile-ministry body{padding-bottom:calc(158px + env(safe-area-inset-bottom,0px))}
  html.has-mobile-ministry #message:not(:empty){bottom:calc(158px + env(safe-area-inset-bottom,0px))}
  html.waiting #shine-mobile-ministry,body:has(.shine-welcome,dialog[open]) #shine-mobile-ministry{visibility:hidden!important;pointer-events:none!important}
- html.use-contrast #shine-mobile-ministry{background:#000;color:#fff;border-color:#fff;--promo-accent:#fff;--promo-cta-fg:#000}
+ html.use-contrast #shine-mobile-ministry .ministry-promo-creative{background:#000;color:#fff;--promo-accent:#1852a0}
+ html.use-contrast #shine-mobile-ministry .ministry-promo-emblem{display:none}
+ html.use-contrast #shine-mobile-ministry .ministry-promo-creative{grid-template-columns:1fr}
+ html.use-contrast #shine-mobile-ministry .ministry-promo-copy{grid-column:1;width:100%}
 }
 @media print{#shine-mobile-ministry{display:none!important}html.has-mobile-ministry body{padding-bottom:0}}
 `;
 document.head.append(promoStyle);
 function removeMobilePromo(){
+ clearTimeout(promoTimer);promoTimer=null;
+ one('#shine-mobile-ministry-dialog')?.remove();
  one('#shine-mobile-ministry')?.remove();
  root.classList.remove('has-mobile-ministry');
 }
@@ -149,35 +166,79 @@ function showMobilePromo(){
   ['faith','✦','A light in the darkness','Pray for the sick and those caring for them.'],
   ['renewal','✧','Send a blessing','Ask God to bless someone you met today.']
  ];
- // Stable per page and local calendar date, with no tracking or timers.
- const date=new Date();
- const day=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
- const hash=Array.from(location.pathname).reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);
- const [theme,symbol,title,action]=promos[(hash+day)%promos.length];
- const card=document.createElement('aside');card.id='shine-mobile-ministry';card.dataset.theme=theme;card.setAttribute('aria-label','Shine Ministry advertisement');
- const creative=document.createElement('button');creative.type='button';creative.className='ministry-promo-creative';creative.setAttribute('aria-label','Share '+title+' — '+action);
- const emblem=document.createElement('span');emblem.className='ministry-promo-emblem';
- const mark=document.createElement('span');mark.className='ministry-promo-symbol';mark.setAttribute('aria-hidden','true');mark.textContent=symbol;
- const logo=document.createElement('img');logo.src='/d5870638c6efe12b2721dfed64f79392.jpg';logo.alt='';logo.width=24;logo.height=24;
- emblem.append(mark,logo);
- const copy=document.createElement('span');copy.className='ministry-promo-copy';
- const name=document.createElement('small');name.textContent='AD · SHINE MINISTRY';
- const heading=document.createElement('strong');heading.textContent=title;
- const caption=document.createElement('span');caption.className='ministry-promo-action';caption.textContent=action;
- const cta=document.createElement('span');cta.className='ministry-promo-cta';cta.textContent='Share message ↗';
- copy.append(name,heading,caption,cta);creative.append(emblem,copy);
- // Share only after a deliberate visitor tap; no external tracking or duplicate route.
- creative.onclick=async()=>{
-  const text=title+' — '+action+' · Shine Ministry';
-  if(typeof navigator.share==='function'){
-   try{await navigator.share({text});return}catch(error){if(error?.name==='AbortError')return}
-  }
-  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);tell('Ministry message copied.');return}}catch{}
-  tell('Sharing is unavailable in this browser.');
+ // Use existing devotional artwork already published in the ministry site.
+ const artwork={
+  hope:['/Novenas/b8fba487ac15163fab4d1ab3af2f6ee0.jpg','/HOME/bc15987a767e76ef3c9b921e10d8106a.jpg'],
+  peace:['/Novenas/9bbbeee2d9fdddefd43234710a788963.jpg','/Novenas/b8fba487ac15163fab4d1ab3af2f6ee0.jpg'],
+  mary:['/Novenas/cecae1282b4a3b225bb64d4054804651.jpg','/Novenas/eb91be0c597eddbb9cfe0f19672c2314.jpg'],
+  mercy:['/Novenas/43fb67588a06816ba47b8f4f53eb77e3.jpg','/HOME/bc15987a767e76ef3c9b921e10d8106a.jpg'],
+  faith:['/HOME/bc15987a767e76ef3c9b921e10d8106a.jpg','/Novenas/43fb67588a06816ba47b8f4f53eb77e3.jpg'],
+  renewal:['/Way%20Of%20The%20Cross/cd9aad2c3eaa292ee120403a81711ec8.jpg','/Novenas/06402d47917d77aa2d016524c4f83d1f.jpg']
  };
+ const reflections={
+  hope:'Lord, open my eyes to the small blessings You place before me. Let me carry hope into the lives of others. Amen.',
+  peace:'Jesus, calm our restless hearts and teach us to choose kindness. May Your peace reach all those who suffer. Amen.',
+  mary:'Mary, Mother of Jesus, intercede for us and teach us to trust in God with courage and tenderness. Amen.',
+  mercy:'Merciful Father, soften my heart. Help me receive Your mercy and offer that same forgiveness to others. Amen.',
+  faith:'Lord Jesus, help me recognize Your presence in ordinary moments and stay faithful to You throughout this day. Amen.',
+  renewal:'Holy Spirit, renew my courage and patience. Guide my next step and help me begin again with grace. Amen.'
+ };
+ const hash=Array.from(location.pathname).reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);
+ let index=(hash+Math.floor(Date.now()/86400000))%promos.length;
+ const card=document.createElement('aside');card.id='shine-mobile-ministry';card.setAttribute('aria-label','Shine Ministry advertisement');
  const close=document.createElement('button');close.type='button';close.className='ministry-promo-close';close.setAttribute('aria-label','Close Shine Ministry advertisement');const cross=document.createElement('span');cross.className='ministry-promo-x';cross.setAttribute('aria-hidden','true');cross.textContent='×';close.append(cross);
  close.onclick=()=>{promoDismissed=true;try{sessionStorage.setItem(promoDismissKey,'1')}catch{}removeMobilePromo()};
- card.append(creative,close);document.body.append(card);root.classList.add('has-mobile-ministry');
+ function openMessage(title,action,theme,source){
+  if(one('#shine-mobile-ministry-dialog'))return;
+  const dialog=document.createElement('dialog');dialog.id='shine-mobile-ministry-dialog';dialog.setAttribute('aria-labelledby','shine-ad-title');
+  const top=document.createElement('div');top.className='row';
+  const heading=document.createElement('h2');heading.id='shine-ad-title';heading.textContent=title;
+  const exit=document.createElement('button');exit.type='button';exit.className='dismiss';exit.textContent='×';exit.setAttribute('aria-label','Close message');exit.onclick=()=>dialog.close();
+  top.append(heading,exit);
+  const prayer=document.createElement('p');prayer.className='promo-prayer';prayer.textContent=reflections[theme];
+  const body=document.createElement('p');body.textContent=action;
+  const share=document.createElement('button');share.type='button';share.className='action';share.textContent='Share this prayer';
+  share.onclick=async()=>{
+   const text=title+' — '+action+' '+reflections[theme]+' · Shine Ministry';
+   if(typeof navigator.share==='function'){try{await navigator.share({text});return}catch(error){if(error?.name==='AbortError')return}}
+   try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);share.textContent='Copied';return}}catch{}
+   share.textContent='Sharing unavailable';
+  };
+  dialog.append(top,body,prayer,share);document.body.append(dialog);
+  dialog.addEventListener('close',()=>{dialog.remove();if(source.isConnected)source.focus()},{once:true});
+  if(typeof dialog.showModal==='function'){dialog.showModal()}else{dialog.remove();tell(action+' '+reflections[theme])}
+ }
+ function render(){
+  const [theme,symbol,title,action]=promos[index];
+  card.dataset.theme=theme;card.dataset.layout=['left','right','poster'][index%3];
+  const creative=document.createElement('button');creative.type='button';creative.className='ministry-promo-creative';creative.setAttribute('aria-label','Open '+title+' — '+action);
+  const emblem=document.createElement('span');emblem.className='ministry-promo-emblem';
+  const mark=document.createElement('span');mark.className='ministry-promo-symbol';mark.setAttribute('aria-hidden','true');mark.textContent=symbol;
+  const photo=document.createElement('img');photo.className='ministry-promo-photo';photo.alt='';photo.decoding='async';
+  const choices=artwork[theme];
+  const onPage=new Set([...main.querySelectorAll('img[src]')].map(img=>{const src=img.getAttribute('src')||'';return src.startsWith('/')?src.slice(1):src}));
+  const ordered=[choices[Math.floor(index/6)%choices.length],...choices];
+  const src=ordered.find(path=>!onPage.has(path.slice(1)))||Object.values(artwork).flat().find(path=>!onPage.has(path.slice(1)))||ordered[0];
+  photo.src=src;photo.onerror=()=>{photo.hidden=true};emblem.append(photo,mark);
+  const copy=document.createElement('span');copy.className='ministry-promo-copy';
+  const name=document.createElement('span');name.className='ministry-promo-brand';const logo=document.createElement('img');logo.className='ministry-promo-logo';logo.src='/d5870638c6efe12b2721dfed64f79392.jpg';logo.alt='';name.append(logo,'SHINE MINISTRY');
+  const disclosure=document.createElement('span');disclosure.className='ministry-promo-disclosure';disclosure.textContent='Ad';
+  const heading=document.createElement('strong');heading.textContent=title;
+  const caption=document.createElement('span');caption.className='ministry-promo-action';caption.textContent=action;
+  const cta=document.createElement('span');cta.className='ministry-promo-cta';cta.textContent='PRAY NOW  ›';
+  copy.append(name,heading,caption,cta);creative.append(emblem,copy,disclosure);
+  creative.onclick=()=>openMessage(title,action,theme,creative);
+  card.replaceChildren(creative,close);
+ }
+ function rotate(){
+  promoTimer=null;
+  if(promoDismissed||!mobileAdView.matches||!card.isConnected)return;
+  // Do not change the creative in a hidden tab or while someone is reading a dialog.
+  if(document.hidden||one('.shine-welcome,dialog[open]')||card.contains(document.activeElement)){promoTimer=setTimeout(rotate,30000);return}
+  index=(index+1)%promos.length;render();promoTimer=setTimeout(rotate,promoInterval);
+ }
+ render();document.body.append(card);root.classList.add('has-mobile-ministry');
+ promoTimer=setTimeout(rotate,promoInterval);
 }
 mobileAdView.addEventListener('change',resumeAdvertising);
 
