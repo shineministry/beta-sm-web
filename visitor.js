@@ -75,6 +75,69 @@ function analytics(allowed){
 // CleanMedia supplies one footer manager per document. It controls ad fill and layout.
 const adsChoice=one('#allowAds');
 let adStarted=false;
+
+const mobileAdView=matchMedia('(max-width:760px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
+const promoDismissKey='shine.mobile-ministry.dismissed.v1';
+let promoDismissed=false;
+try{promoDismissed=sessionStorage.getItem(promoDismissKey)==='1'}catch{}
+const promoStyle=document.createElement('style');
+promoStyle.textContent=`
+#shine-mobile-ministry{display:none}
+@media (max-width:760px), (max-width:1024px) and (hover:none) and (pointer:coarse){
+ #ministry-sponsor,[data-shine-ad-dock]{display:none!important}
+ #shine-mobile-ministry{box-sizing:border-box;position:fixed;inset:auto auto env(safe-area-inset-bottom,0px) 50%;transform:translateX(-50%);z-index:18;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;width:min(320px,100%);min-height:84px;max-width:100%;border:1px solid #d6bd82;border-radius:12px 12px 0 0;background:#122f4b;color:#fff;box-shadow:0 -4px 22px #122f4b36;font-family:system-ui,sans-serif}
+ #shine-mobile-ministry .ministry-promo-link{box-sizing:border-box;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:9px;min-height:84px;padding:8px 4px 8px 10px;color:inherit;text-align:left;text-decoration:none}
+ #shine-mobile-ministry img{width:42px;height:42px;object-fit:contain;background:white;border-radius:8px}
+ #shine-mobile-ministry .ministry-promo-copy{min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+ #shine-mobile-ministry small{color:#f5d894;font-size:11px;font-weight:650;line-height:1.2}
+ #shine-mobile-ministry strong{font-size:15px;font-weight:750;line-height:1.25;color:inherit}
+ #shine-mobile-ministry .ministry-promo-action{font-size:12px;line-height:1.25}
+ #shine-mobile-ministry button{align-self:start;display:grid;place-items:center;box-sizing:border-box;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0 12px 0 0;background:transparent;color:inherit;font:25px/1 system-ui,sans-serif;cursor:pointer}
+ #shine-mobile-ministry :is(a,button):focus-visible{outline:2px solid #f5d894;outline-offset:-3px}
+ html.has-mobile-ministry{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ html.has-mobile-ministry body{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ html.has-mobile-ministry #message:not(:empty){bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ html.waiting #shine-mobile-ministry,body:has(.shine-welcome,dialog[open]) #shine-mobile-ministry{visibility:hidden!important;pointer-events:none!important}
+ html.use-contrast #shine-mobile-ministry{background:#000;color:#fff;border-color:#fff}
+}
+@media print{#shine-mobile-ministry{display:none!important}html.has-mobile-ministry body{padding-bottom:0}}
+`;
+document.head.append(promoStyle);
+function removeMobilePromo(){
+ one('#shine-mobile-ministry')?.remove();
+ root.classList.remove('has-mobile-ministry');
+}
+function showMobilePromo(){
+ if(promoDismissed||one('#shine-mobile-ministry')||document.hidden||root.classList.contains('waiting')||one('.shine-welcome,#europe-prayer[open]'))return;
+ const main=one('#main');if(!main)return;
+ const promos=[
+  ['/readings','Daily Mass Readings','Read today’s Gospel →'],
+  ['/rosary','Pray the Holy Rosary','Spend a moment with Mary →'],
+  ['/light-a-candle','Light a Candle','Offer a prayer intention →'],
+  ['/prayer-room','The Prayer Room','Find peace in prayer →'],
+  ['/saint-of-the-day','Saint of the Day','Discover today’s saint →'],
+  ['/prayer-wall','Prayer Wall','Pray with our community →'],
+  ['/novena','Catholic Novenas','Explore our novena prayers →']
+ ];
+ // A different resource across pages and days, without tracking or timers.
+ const day=new Date().getDay();
+ const key=Array.from(location.pathname).reduce((n,c)=>n+c.charCodeAt(0),day);
+ const candidates=promos.filter(([url])=>url!==(location.pathname.endsWith('/')?location.pathname.slice(0,-1):location.pathname));
+ const [url,title,action]=candidates[key%candidates.length];
+ const card=document.createElement('aside');card.id='shine-mobile-ministry';card.setAttribute('aria-label','Featured Shine Ministry resource');
+ const link=document.createElement('a');link.className='ministry-promo-link';link.href=url;
+ const logo=document.createElement('img');logo.src='/d5870638c6efe12b2721dfed64f79392.jpg';logo.alt='';logo.width=42;logo.height=42;
+ const copy=document.createElement('span');copy.className='ministry-promo-copy';
+ const name=document.createElement('small');name.textContent='Shine Ministry';
+ const heading=document.createElement('strong');heading.textContent=title;
+ const caption=document.createElement('span');caption.className='ministry-promo-action';caption.textContent=action;
+ copy.append(name,heading,caption);link.append(logo,copy);
+ const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','Dismiss Shine Ministry banner');close.textContent='×';
+ close.onclick=()=>{promoDismissed=true;try{sessionStorage.setItem(promoDismissKey,'1')}catch{}removeMobilePromo()};
+ card.append(link,close);document.body.append(card);root.classList.add('has-mobile-ministry');
+}
+mobileAdView.addEventListener('change',resumeAdvertising);
+
 window.addEventListener('hashchange',adReport);
 let report;
 const status={consent:'Off',loader:'Not requested',network:'Not detected',placement:'No banner detected'};
@@ -113,15 +176,29 @@ function watchNetwork(){
 // The welcome may still be pending in a background tab. Always recheck
 // the current consent when it ends, including after an early dismissal.
 function resumeAdvertising(){
- if(!adStarted&&!document.hidden)advertising(choice?.ads===true);
+ if(!document.hidden)advertising(choice?.ads===true);
 }
 document.addEventListener('shine-welcome-end',resumeAdvertising);
 document.addEventListener('shine-prayer-end',resumeAdvertising);
 document.addEventListener('visibilitychange',resumeAdvertising);
+window.addEventListener('pageshow',resumeAdvertising);
 function advertising(allowed){
  status.consent=allowed?'On':'Off · review Cookie settings in the footer';
  adReport();
  if(!one('link[rel="canonical"]')||!adsChoice)return;
+ // Mobile uses only first-party recommendations, even if advertising was consented to.
+ // If an existing desktop session changes to mobile, unload the entire provider.
+ if(mobileAdView.matches){
+  status.loader='Disabled on mobile · first-party content only';
+  status.network='Not requested';
+  status.placement=promoDismissed?'Ministry banner dismissed':'Shine Ministry recommendation';
+  adReport();
+  if(adStarted){adStarted=false;location.reload();return}
+  showMobilePromo();
+  return;
+ }
+ removeMobilePromo();
+ if(!adStarted){status.loader='Not requested';status.network='Not detected';status.placement='No banner detected';adReport()}
  if(!allowed){
   if(adStarted){
    // Reload to unload partner scripts, timers and dynamically created frames.
@@ -361,7 +438,7 @@ function search(){
 query.oninput=search;
 function openPanel(id){
  const panel=one('#'+id);
- if(id==='privacy'){panelFromBanner=notice.contains(document.activeElement);one('#allowMedia').checked=!!choice?.media;one('#allowFonts').checked=!!choice?.fonts;if(adsChoice)adsChoice.checked=choice?.ads===true;stats.checked=configured&&choice?.analytics===true}
+ if(id==='privacy'){if(adsChoice){let note=one('#mobileAdsNote');if(mobileAdView.matches&&!note){note=document.createElement('small');note.id='mobileAdsNote';note.textContent=' This preference applies to desktop advertising. Mobile shows only Shine Ministry content.';adsChoice.parentElement.querySelector('span')?.append(note)}else if(!mobileAdView.matches)note?.remove()}panelFromBanner=notice.contains(document.activeElement);one('#allowMedia').checked=!!choice?.media;one('#allowFonts').checked=!!choice?.fonts;if(adsChoice)adsChoice.checked=choice?.ads===true;stats.checked=configured&&choice?.analytics===true}
  if(id==='finder'){query.value='';search()}
  panel.showModal();panel.scrollTop=0;
  if(id==='finder')query.focus();
