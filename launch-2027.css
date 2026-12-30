@@ -106,3 +106,22 @@ html:has(#launch-finale[open]){overflow:hidden}
 .film-finish img{width:min(133px,22vh);border-radius:50%;background:white;padding:2.2%;border:3px solid #f5d399}
 .film-finish p{margin:1rem auto 2rem}
 #launch-finale .film-finish button:first-of-type{background:#f5d399;color:#091f32}
+
+/* Prayer appeal after the visit welcome. */
+#europe-prayer{padding:0;width:min(34rem,94vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:1.2rem;background:#fffdfa;color:#182d42;overflow-wrap:anywhere;scroll-padding-top:5rem}
+#europe-prayer::backdrop{background:#091626be;backdrop-filter:blur(5px)}
+#europe-prayer .appeal-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.45rem;background:#92162b;color:white;padding:.45rem .8rem .45rem 1.15rem;border-bottom:3px solid #e8c182}
+.appeal-head strong{display:flex;align-items:center;gap:.6rem;font:700 .78rem/1.35 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.appeal-head svg{width:1.45rem;flex:none}
+.appeal-head button{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #ffffff99;background:transparent;color:white;font:1.7rem/1 system-ui}
+#europe-prayer .appeal-head button:focus-visible{outline:2px solid white;outline-offset:2px}
+.appeal-body{padding:clamp(1rem,4vw,2rem);text-align:center;background:radial-gradient(ellipse at top,#f9e6d9,transparent 55%)}
+.europe-seal{display:block;width:clamp(78px,13vh,116px);margin:0 auto .8rem}
+#europe-prayer h2{color:#861a2a;font:600 clamp(2rem,7vw,2.7rem)/1.14 var(--serif);margin:0}
+#europe-prayer p{color:inherit;margin:1rem 0;font-size:1rem;line-height:1.5}
+#europe-prayer blockquote{margin:1rem 0 1.3rem;padding:1rem;border-block:1px solid #ddbd91;font:italic 1.15rem/1.5 var(--serif)}
+.appeal-body button{background:#92162b;color:white;border:0;border-radius:2rem;font-weight:600;min-height:48px;padding:.65rem 1.6rem}
+.appeal-body a{display:block;color:#80162a;font-weight:600;margin-top:.5rem;padding:.65rem 0}
+.use-contrast #europe-prayer .appeal-body{background:white;color:black}
+.use-contrast #europe-prayer .appeal-head,.use-contrast #europe-prayer .appeal-body button{background:black;color:white}
+@media print{#europe-prayer{display:none!important}}

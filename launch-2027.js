@@ -36,8 +36,55 @@
  }
  let pending=arriving(),ready=false;
  window.addEventListener('pagehide',()=>{
+  if(appeal){appeal.remove();appeal=null}
   try{sessionStorage.setItem(visitKey,pageToken)}catch{}
  });
+ // Follow the same arrival rules as the welcome, even with reduced motion.
+ let appealDue=pending,appeal;
+ function offerPrayer(){
+  if(!appealDue||active||document.hidden||pending||document.querySelector('.shine-welcome,dialog[open]'))return;
+  appealDue=false;
+  const box=document.createElement('dialog');
+  if(!box.showModal)return;
+  appeal=box;
+  box.id='europe-prayer';
+  box.setAttribute('aria-labelledby','europe-title');
+  box.setAttribute('aria-describedby','europe-intention');
+  const stars=Array.from({length:12},(_,i)=>{
+   const a=i*Math.PI/6;
+   return '<path transform="translate('+(60+46*Math.sin(a))+' '+(60-46*Math.cos(a))+')" d="M0 -5.7 1.4 -1.7 5.7 -1.7 2.2 .9 3.5 5 0 2.5 -3.5 5 -2.2 .9 -5.7 -1.7 -1.4 -1.7Z"/>';
+  }).join('');
+  box.innerHTML=`
+   <div class="appeal-head">
+    <strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 23 21H1Z"/><path d="M12 9v5m0 2v2"/></svg>Urgent call to prayer</strong>
+    <button type="button" aria-label="Close prayer for Europe" autofocus>×</button>
+   </div>
+   <div class="appeal-body">
+    <svg class="europe-seal" aria-hidden="true" viewBox="0 0 120 120">
+     <circle cx="60" cy="60" r="59" fill="#961c30"/>
+     <circle cx="60" cy="60" r="55" fill="none" stroke="#f4cf89"/>
+     <g fill="#ffe2a1">${stars}</g>
+     <path fill="#fffaf0" d="M55 29h10v17h16v9H65v35H55V55H39v-9h16Z"/>
+    </svg>
+    <h2 id="europe-title">Pray for Europe</h2>
+    <p id="europe-intention">Across the whole continent, let us pray for all who have left the Catholic Church, drifted away from the faith or felt forgotten by their parish.</p>
+    <blockquote>Lord Jesus, call your children home. Heal the wounds that have kept us apart. Give us the courage to reach out, the patience to listen and the joy of welcoming one another back to your Church. <strong>Amen.</strong></blockquote>
+    <button type="button">Amen · Continue</button>
+    <a href="/prayer-room#rosary">Pray the Rosary for Europe →</a>
+   </div>`;
+  document.body.append(box);
+  const finish=()=>{
+   if(appeal!==box)return;
+   appeal=null;box.remove();
+   document.dispatchEvent(new Event('shine-prayer-end'));
+  };
+  box.addEventListener('close',finish,{once:true});
+  box.querySelector('a').onclick=()=>box.close();
+  for(const button of box.querySelectorAll('button'))button.onclick=()=>box.close();
+  try{box.showModal()}catch{finish()}
+ }
+ document.addEventListener('shine-welcome-end',offerPrayer);
+ document.addEventListener('close',()=>{if(appealDue)offerPrayer()},true);
  function welcome(){
   ready=true;
   if(!pending||document.hidden)return;
@@ -76,14 +123,16 @@
    if(event.target===greeting)dismiss();
   });
  }
- document.addEventListener('visibilitychange',()=>{if(ready&&pending)welcome()});
+ document.addEventListener('visibilitychange',()=>{if(ready&&pending)welcome();offerPrayer()});
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
   // The same document was the last one to leave this origin when returning
   // from outside. A different token means another ministry page was just open.
   const last=lastPage();
   pending=last ? last===pageToken : !window.navigation?.activation?.from;
+  appealDue=pending;
   if(ready)welcome();
+  offerPrayer();
  });
  function openSite(){
   if(!active)return;
@@ -94,11 +143,12 @@
   root.classList.remove('waiting');
   document.dispatchEvent(new Event('shine-open'));
   welcome();
+  offerPrayer();
   const skin=document.createElement('link');
   skin.rel='stylesheet';skin.href='/seasons.css?v=28';document.head.append(skin);
   const seasons=document.createElement('script');
   seasons.src='/seasons.js?v=28';document.head.append(seasons);
-  for(const src of ['/ministry.js?v=23','/visitor.js?v=27']){
+  for(const src of ['/ministry.js?v=23','/visitor.js?v=29']){
    const s=document.createElement('script');s.async=false;s.src=src;document.head.append(s);
   }
   if(location.hash){
