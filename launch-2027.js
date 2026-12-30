@@ -94,6 +94,10 @@
   root.classList.remove('waiting');
   document.dispatchEvent(new Event('shine-open'));
   welcome();
+  const skin=document.createElement('link');
+  skin.rel='stylesheet';skin.href='/seasons.css?v=28';document.head.append(skin);
+  const seasons=document.createElement('script');
+  seasons.src='/seasons.js?v=28';document.head.append(seasons);
   for(const src of ['/ministry.js?v=23','/visitor.js?v=27']){
    const s=document.createElement('script');s.async=false;s.src=src;document.head.append(s);
   }
