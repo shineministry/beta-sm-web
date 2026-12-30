@@ -116,6 +116,7 @@ function resumeAdvertising(){
  if(!adStarted&&!document.hidden)advertising(choice?.ads===true);
 }
 document.addEventListener('shine-welcome-end',resumeAdvertising);
+document.addEventListener('shine-prayer-end',resumeAdvertising);
 document.addEventListener('visibilitychange',resumeAdvertising);
 function advertising(allowed){
  status.consent=allowed?'On':'Off · review Cookie settings in the footer';
@@ -129,7 +130,7 @@ function advertising(allowed){
   }
   return;
  }
- if(document.hidden||one('.shine-welcome'))return;
+ if(document.hidden||one('.shine-welcome,#europe-prayer[open]'))return;
  // The provider includes the full page URL in its request. Avoid private parameters.
  if(adStarted||location.hash.startsWith('#preview='))return;
  for(const key of new URLSearchParams(location.search).keys()){
@@ -139,7 +140,7 @@ function advertising(allowed){
  // A restored page can already have a live footer. Keep it and its close
  // control hidden for the whole greeting, including the fade-out.
  const welcomeStyle=document.createElement('style');
- welcomeStyle.textContent='body:has(.shine-welcome) :is(#ministry-sponsor,[data-shine-ad-dock]){opacity:0!important;visibility:hidden!important;pointer-events:none!important}';
+ welcomeStyle.textContent='body:has(.shine-welcome,#europe-prayer[open]) :is(#ministry-sponsor,[data-shine-ad-dock]){opacity:0!important;visibility:hidden!important;pointer-events:none!important}';
  document.head.append(welcomeStyle);
  status.loader='Requested';
  watchNetwork();
