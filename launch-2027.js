@@ -148,7 +148,7 @@
   skin.rel='stylesheet';skin.href='/seasons.css?v=28';document.head.append(skin);
   const seasons=document.createElement('script');
   seasons.src='/seasons.js?v=28';document.head.append(seasons);
-  for(const src of ['/ministry.js?v=23','/visitor.js?v=30']){
+  for(const src of ['/ministry.js?v=23','/visitor.js?v=31']){
    const s=document.createElement('script');s.async=false;s.src=src;document.head.append(s);
   }
   if(location.hash){

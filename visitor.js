@@ -85,20 +85,29 @@ promoStyle.textContent=`
 #shine-mobile-ministry{display:none}
 @media (max-width:760px), (max-width:1024px) and (hover:none) and (pointer:coarse){
  #ministry-sponsor,[data-shine-ad-dock]{display:none!important}
- #shine-mobile-ministry{box-sizing:border-box;position:fixed;inset:auto auto env(safe-area-inset-bottom,0px) 50%;transform:translateX(-50%);z-index:18;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;width:min(320px,100%);min-height:84px;max-width:100%;border:1px solid #d6bd82;border-radius:12px 12px 0 0;background:#122f4b;color:#fff;box-shadow:0 -4px 22px #122f4b36;font-family:system-ui,sans-serif}
- #shine-mobile-ministry .ministry-promo-link{box-sizing:border-box;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:9px;min-height:84px;padding:8px 4px 8px 10px;color:inherit;text-align:left;text-decoration:none}
- #shine-mobile-ministry img{width:42px;height:42px;object-fit:contain;background:white;border-radius:8px}
- #shine-mobile-ministry .ministry-promo-copy{min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
- #shine-mobile-ministry small{color:#f5d894;font-size:11px;font-weight:650;line-height:1.2}
- #shine-mobile-ministry strong{font-size:15px;font-weight:750;line-height:1.25;color:inherit}
- #shine-mobile-ministry .ministry-promo-action{font-size:12px;line-height:1.25}
+ #shine-mobile-ministry{box-sizing:border-box;position:fixed;inset:auto auto env(safe-area-inset-bottom,0px) 50%;transform:translateX(-50%);z-index:18;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;width:min(320px,100%);min-height:92px;max-width:100%;border:1px solid var(--promo-accent,#d6bd82);border-radius:12px 12px 0 0;background:var(--promo-bg,#122f4b);color:var(--promo-fg,#fff);box-shadow:0 -4px 22px #122f4b36;font-family:system-ui,sans-serif}
+ #shine-mobile-ministry .ministry-promo-creative{box-sizing:border-box;display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:10px;min-height:92px;padding:10px 0 10px 10px;color:inherit;text-align:left}
+ #shine-mobile-ministry .ministry-promo-emblem{display:grid;place-items:center;gap:2px;align-content:center;color:var(--promo-accent,#f5d894)}
+ #shine-mobile-ministry .ministry-promo-symbol{font:30px/1 Georgia,serif;text-align:center}
+ #shine-mobile-ministry img{width:23px;height:23px;object-fit:contain;background:white;border-radius:5px}
+ #shine-mobile-ministry .ministry-promo-copy{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+ #shine-mobile-ministry small{color:var(--promo-accent,#f5d894);font-size:10px;letter-spacing:.025em;font-weight:750;line-height:1.15}
+ #shine-mobile-ministry strong{font-family:Georgia,serif;font-size:16px;font-weight:700;line-height:1.12;color:inherit}
+ #shine-mobile-ministry .ministry-promo-action{font-size:12px;line-height:1.3}
+ #shine-mobile-ministry[data-theme="mercy"]{--promo-bg:linear-gradient(120deg,#692132,#3b132b);--promo-fg:#fff9f3;--promo-accent:#f5d0ac}
+ #shine-mobile-ministry[data-theme="hope"]{--promo-bg:linear-gradient(135deg,#fbf2da,#f1dba0);--promo-fg:#382d16;--promo-accent:#72511d}
+ #shine-mobile-ministry[data-theme="peace"]{--promo-bg:linear-gradient(135deg,#173e3a,#092d2b);--promo-fg:#f6fff8;--promo-accent:#bbdec2}
+ #shine-mobile-ministry[data-theme="mary"]{--promo-bg:linear-gradient(135deg,#dcecfb,#b9d1f2);--promo-fg:#102f55;--promo-accent:#234c7b}
+ #shine-mobile-ministry[data-theme="faith"]{--promo-bg:linear-gradient(135deg,#203f66,#10263e);--promo-fg:#fff;--promo-accent:#ffe1a0}
+ #shine-mobile-ministry[data-theme="renewal"]{--promo-bg:linear-gradient(135deg,#49254f,#2e2045);--promo-fg:#fffaff;--promo-accent:#f4d0f0}
+ #shine-mobile-ministry[data-theme="hope"] strong,#shine-mobile-ministry[data-theme="mary"] strong{font-style:italic}
  #shine-mobile-ministry button{align-self:start;display:grid;place-items:center;box-sizing:border-box;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0 12px 0 0;background:transparent;color:inherit;font:25px/1 system-ui,sans-serif;cursor:pointer}
  #shine-mobile-ministry :is(a,button):focus-visible{outline:2px solid #f5d894;outline-offset:-3px}
- html.has-mobile-ministry{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
- html.has-mobile-ministry body{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
- html.has-mobile-ministry #message:not(:empty){bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ html.has-mobile-ministry{scroll-padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+ html.has-mobile-ministry body{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+ html.has-mobile-ministry #message:not(:empty){bottom:calc(124px + env(safe-area-inset-bottom,0px))}
  html.waiting #shine-mobile-ministry,body:has(.shine-welcome,dialog[open]) #shine-mobile-ministry{visibility:hidden!important;pointer-events:none!important}
- html.use-contrast #shine-mobile-ministry{background:#000;color:#fff;border-color:#fff}
+ html.use-contrast #shine-mobile-ministry{background:#000;color:#fff;border-color:#fff;--promo-accent:#fff}
 }
 @media print{#shine-mobile-ministry{display:none!important}html.has-mobile-ministry body{padding-bottom:0}}
 `;
@@ -110,31 +119,53 @@ function removeMobilePromo(){
 function showMobilePromo(){
  if(promoDismissed||one('#shine-mobile-ministry')||document.hidden||root.classList.contains('waiting')||one('.shine-welcome,#europe-prayer[open]'))return;
  const main=one('#main');if(!main)return;
+ // Original micro-devotions, not replicas of on-page navigation or links.
+ // Each ad is complete in itself: no outside content and no duplicate CTA.
  const promos=[
-  ['/readings','Daily Mass Readings','Read today’s Gospel →'],
-  ['/rosary','Pray the Holy Rosary','Spend a moment with Mary →'],
-  ['/light-a-candle','Light a Candle','Offer a prayer intention →'],
-  ['/prayer-room','The Prayer Room','Find peace in prayer →'],
-  ['/saint-of-the-day','Saint of the Day','Discover today’s saint →'],
-  ['/prayer-wall','Prayer Wall','Pray with our community →'],
-  ['/novena','Catholic Novenas','Explore our novena prayers →']
+  ['hope','✦','A small act, a great love','Offer one quiet act of kindness today.'],
+  ['peace','♡','A minute for peace','Jesus, bring peace to every troubled heart.'],
+  ['mary','✧','Under Mary’s mantle','Mary, walk beside those who feel alone.'],
+  ['mercy','✝','Mercy starts here','Forgive someone in your heart today.'],
+  ['faith','✝','Make room for God','Pause. Breathe. Whisper a prayer of trust.'],
+  ['renewal','✦','Begin again with grace','Let today be a fresh start with Christ.'],
+  ['hope','☀','Gratitude changes the day','Thank God for one gift you received today.'],
+  ['peace','♡','Remember the forgotten','Pray for someone who has no one to pray for them.'],
+  ['mary','✧','A quiet yes to God','Let Mary inspire one courageous act of faith.'],
+  ['mercy','✝','Love beyond words','Lord, help me listen before I speak.'],
+  ['faith','✦','Faith in the everyday','Offer your next ordinary task to God.'],
+  ['renewal','✧','Hope has the last word','Do not let yesterday steal today’s hope.'],
+  ['hope','☀','Be someone’s light','Encourage a person who needs hope today.'],
+  ['peace','♡','Pray across borders','May families divided by conflict find peace.'],
+  ['mary','✧','With a mother’s tenderness','Pray for all mothers and their children.'],
+  ['mercy','✝','The courage to reconcile','Take a gentle first step towards peace.'],
+  ['faith','✦','One heart, one prayer','Lord, teach us to see your presence in others.'],
+  ['renewal','✝','A moment of surrender','Jesus, guide what I cannot control today.'],
+  ['hope','☀','A faithful little step','Choose patience in one difficult moment.'],
+  ['peace','♡','A prayer for Europe','May faith, mercy and welcome flourish in every home.'],
+  ['mary','✧','Comfort in uncertainty','Mother Mary, pray for all who are afraid.'],
+  ['mercy','✝','Make mercy visible','Help someone without expecting anything in return.'],
+  ['faith','✦','A light in the darkness','Pray for the sick and those caring for them.'],
+  ['renewal','✧','Send a blessing','Ask God to bless someone you met today.']
  ];
- // A different resource across pages and days, without tracking or timers.
- const day=new Date().getDay();
- const key=Array.from(location.pathname).reduce((n,c)=>n+c.charCodeAt(0),day);
- const candidates=promos.filter(([url])=>url!==(location.pathname.endsWith('/')?location.pathname.slice(0,-1):location.pathname));
- const [url,title,action]=candidates[key%candidates.length];
- const card=document.createElement('aside');card.id='shine-mobile-ministry';card.setAttribute('aria-label','Featured Shine Ministry resource');
- const link=document.createElement('a');link.className='ministry-promo-link';link.href=url;
- const logo=document.createElement('img');logo.src='/d5870638c6efe12b2721dfed64f79392.jpg';logo.alt='';logo.width=42;logo.height=42;
+ // Stable per page and local calendar date, with no tracking or timers.
+ const date=new Date();
+ const day=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
+ const hash=Array.from(location.pathname).reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);
+ const [theme,symbol,title,action]=promos[(hash+day)%promos.length];
+ const card=document.createElement('aside');card.id='shine-mobile-ministry';card.dataset.theme=theme;card.setAttribute('aria-label','A moment of faith from Shine Ministry');
+ const creative=document.createElement('div');creative.className='ministry-promo-creative';
+ const emblem=document.createElement('span');emblem.className='ministry-promo-emblem';
+ const mark=document.createElement('span');mark.className='ministry-promo-symbol';mark.setAttribute('aria-hidden','true');mark.textContent=symbol;
+ const logo=document.createElement('img');logo.src='/d5870638c6efe12b2721dfed64f79392.jpg';logo.alt='';logo.width=23;logo.height=23;
+ emblem.append(mark,logo);
  const copy=document.createElement('span');copy.className='ministry-promo-copy';
- const name=document.createElement('small');name.textContent='Shine Ministry';
+ const name=document.createElement('small');name.textContent='SHINE MINISTRY · A MOMENT OF FAITH';
  const heading=document.createElement('strong');heading.textContent=title;
  const caption=document.createElement('span');caption.className='ministry-promo-action';caption.textContent=action;
- copy.append(name,heading,caption);link.append(logo,copy);
+ copy.append(name,heading,caption);creative.append(emblem,copy);
  const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','Dismiss Shine Ministry banner');close.textContent='×';
  close.onclick=()=>{promoDismissed=true;try{sessionStorage.setItem(promoDismissKey,'1')}catch{}removeMobilePromo()};
- card.append(link,close);document.body.append(card);root.classList.add('has-mobile-ministry');
+ card.append(creative,close);document.body.append(card);root.classList.add('has-mobile-ministry');
 }
 mobileAdView.addEventListener('change',resumeAdvertising);
 
@@ -191,7 +222,7 @@ function advertising(allowed){
  if(mobileAdView.matches){
   status.loader='Disabled on mobile · first-party content only';
   status.network='Not requested';
-  status.placement=promoDismissed?'Ministry banner dismissed':'Shine Ministry recommendation';
+  status.placement=promoDismissed?'Ministry banner dismissed':'Original Shine Ministry devotional';
   adReport();
   if(adStarted){adStarted=false;location.reload();return}
   showMobilePromo();
