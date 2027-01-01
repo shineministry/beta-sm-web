@@ -9,6 +9,7 @@ import tempfile
 import zipfile
 from datetime import date, timedelta
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +48,7 @@ def extend(out, today):
     # Check one additional year early, including during December before launch.
     until = date(target.year + 1, 12, 31)
     errors = []
+    awaiting = set()
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         bible = work / 'bible.txt'
@@ -57,7 +59,17 @@ def extend(out, today):
                     (out / f'{year}-{month:02}.json').exists() for month in range(1,13))):
                 continue
             try:
-                source = json.loads(download(CALENDAR + f'{year}.json'))
+                try:
+                    raw = download(CALENDAR + f'{year}.json')
+                except HTTPError as exc:
+                    # Only a missing future calendar can be pending. Bible
+                    # downloads, current years and malformed data still fail.
+                    if exc.code != 404 or year <= today.year:
+                        raise
+                    awaiting.add(year)
+                    print(f'::notice::Calendar for {year} not yet available (404). Checking again tomorrow.')
+                    continue
+                source = json.loads(raw)
                 if source['calendar'] != 'general-roman' or source['year'] != year:
                     raise ValueError('Unexpected calendar')
                 if year == BUNDLED.year:
@@ -79,7 +91,7 @@ def extend(out, today):
                         entry, = [i for i in z.infolist() if i.filename.lower().endswith('_vpl.txt') and i.file_size < 24_000_000]
                         bible.write_bytes(z.read(entry))
             except Exception as exc:
-                if year == BUNDLED.year:
+                if year <= target.year:
                     errors.append(year)
                 print(f'::warning::Calendar import for {year} unavailable ({exc})')
                 continue
@@ -112,7 +124,16 @@ def extend(out, today):
         raise ValueError('Refusing to shrink published range')
     manifest.write_text(json.dumps({'end':end.isoformat()})+'\n', encoding='utf-8')
     print(f'Readings through {end}, {(end-today).days} days ahead. Target {target}.')
-    return end >= target and not errors
+    if errors:
+        return False
+    if end >= target:
+        return True
+    # Keep the full next year as our daily target. If its publisher has
+    # not released it yet, escalate 90 days before verified coverage ends.
+    if end == date(today.year, 12, 31) and target.year in awaiting and (end-today).days > 90:
+        print(f'::warning::Awaiting {target.year} calendar. Verified through {end}. Daily checks continue.')
+        return True
+    return False
 
 
 if __name__ == '__main__':

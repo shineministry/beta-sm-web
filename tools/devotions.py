@@ -8,6 +8,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
@@ -42,9 +43,9 @@ class Page(HTMLParser):
             self.tag = None
 
 
-def download(url):
+def download(url, timeout=15):
     request = Request(url, headers={'User-Agent': 'ShineMinistry/1.0 (+https://www.shine-ministry.com/)'})
-    with urlopen(request, timeout=15) as result:
+    with urlopen(request, timeout=timeout) as result:
         target = urlsplit(result.url)
         if target.scheme != 'https' or target.netloc != urlsplit(url).netloc:
             raise ValueError('Unexpected redirect')
@@ -52,6 +53,24 @@ def download(url):
         if len(data) > 8000000:
             raise ValueError('Oversized response')
         return data
+
+
+def temporary(exc):
+    if isinstance(exc, HTTPError):
+        return exc.code in (408, 429, 500, 502, 503, 504)
+    return isinstance(exc, (URLError, TimeoutError, ConnectionError))
+
+
+def annual_download(url):
+    # Retry only temporary network errors, keeping the hourly job bounded.
+    for attempt, timeout in enumerate((20, 35, 50)):
+        try:
+            return download(url, timeout)
+        except (URLError, TimeoutError, ConnectionError) as exc:
+            if not temporary(exc) or attempt == 2:
+                raise
+            print(f'::warning::Temporary prayer network error ({exc}), retrying')
+            time.sleep(3 * (attempt + 1))
 
 
 def english_pdfs(html):
@@ -83,7 +102,7 @@ def parse_year(text):
 
 
 def read_pdf(url):
-    data = download(url)
+    data = annual_download(url)
     if not data.startswith(b'%PDF-'):
         raise ValueError('Expected a PDF')
     result = subprocess.run(['pdftotext', '-layout', '-', '-'], input=data,
@@ -106,9 +125,10 @@ def refresh(path, now):
     data = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'years': {}, 'saints': {}}
     errors = []
     try:
-        urls = set(english_pdfs(download(INDEX).decode('utf-8')))
+        urls = set(english_pdfs(annual_download(INDEX).decode('utf-8')))
         if not urls:
             raise ValueError('No English editions found')
+        data['indexChecked'] = now.date().isoformat()
         for link in sorted(urls):
             if re.search(r'(?<!\d)202[0-7](?!\d)', urlsplit(link).path.split('/')[-1]) and not re.search(
                     r'202[89]|20[3-9]\d', urlsplit(link).path.split('/')[-1]):
@@ -120,7 +140,16 @@ def refresh(path, now):
             except Exception as exc:
                 errors.append(f'{link} {exc}')
     except Exception as exc:
-        errors.append(f'Annual index {exc}')
+        # Only tolerate brief outages after a recent successful check. Do
+        # not downgrade changed HTML, invalid PDFs or missing current data.
+        checked = data.get('indexChecked')
+        recent = checked and 0 <= (now.date() - datetime.fromisoformat(checked).date()).days < 2
+        if recent and temporary(exc):
+            print(f'::warning::Annual index temporarily unavailable ({exc}). Last verified {checked}. Retrying next hour.')
+        else:
+            errors.append(f'Annual index {exc}')
+    if now.year >= 2028 and str(now.year) not in data['years']:
+        errors.append(f'Missing current prayer intentions for {now.year}')
 
     # Cycle through all leap-year dates, including 29 February. Retry missed batches in 12 hours.
     dates = [(datetime(2024, 1, 1) + timedelta(days=i)).strftime('%m-%d') for i in range(366)]
