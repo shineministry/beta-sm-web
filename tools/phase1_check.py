@@ -1,5 +1,6 @@
 """Run with python tools/phase1_check.py from a checkout. No network needed."""
 from html.parser import HTMLParser
+from site_pages import EXCLUDED, redirect_target
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
 from xml.etree import ElementTree
@@ -17,7 +18,9 @@ class Page(HTMLParser):
         self.panels = set()
         self.canonicals = []
         self.path = path
-        self.feed(path.read_text(encoding='utf-8'))
+        source = path.read_text(encoding='utf-8')
+        self.redirect = redirect_target(path, source.partition('</head>')[0])
+        self.feed(source)
         self.close()
 
     def handle_starttag(self, tag, attrs):
@@ -38,11 +41,15 @@ class Page(HTMLParser):
 pages = {('/' if f.stem == 'index' else '/' + f.stem): Page(f)
          for f in root.glob('*.html')}
 locations = [node.text for node in ElementTree.parse(root / 'sitemap.xml').iterfind('.//{*}loc')]
-expected = [origin + path for path in pages if path != '/404']
+expected = [origin + path for path, page in pages.items()
+            if page.path.stem not in EXCLUDED and not page.redirect]
 if sorted(locations) != sorted(expected):
     errors.append('Sitemap does not match HTML pages')
 for path, page in pages.items():
-    if path != '/404' and page.canonicals != [origin + path]:
+    if page.redirect and (page.redirect not in pages or pages[page.redirect].redirect
+                          or page.redirect == '/404'):
+        errors.append(f'{path} invalid redirect to {page.redirect}')
+    if page.path.stem not in EXCLUDED and page.canonicals != [origin + (page.redirect or path)]:
         errors.append(f'{path} canonical mismatch')
     for href in page.links:
         link = urlsplit(urljoin(origin + path, href))
