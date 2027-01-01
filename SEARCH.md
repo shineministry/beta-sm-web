@@ -1,4 +1,4 @@
-# Shine Ministry launch review · 22 December 2026
+# Shine Ministry launch review · 1 January 2027
 
 ## Content review
 
@@ -16,12 +16,17 @@ The site serves its own monthly files, with no external API, frame or redirect. 
 
 The site includes December 2026 through December 2027. The daily readings workflow checks the Ambo General Roman calendar and eBible WEB Catholic edition at 02:34 UTC. It aims to cover the end of next year and also looks one year further ahead. Existing verified months survive missing sources. Only uninterrupted months are exposed by ministry-readings/range.json. Check the Actions log for unavailable years, unsupported citations or a coverage shortfall. After fixing mappings in tools/readings.py, rerun the workflow. Preserve attribution in scripture-data/LICENSE.txt.
 
-## Search and migration
+## Public launch
 
-1. Keep noindex on the beta. A permissive robots.txt lets crawlers read that directive. Do not submit the beta sitemap. The optional humans.txt and llms.txt describe public resources. Neither controls crawler access.
-2. Only after owner approval, prepare the domain change on a separate release branch. Update CNAME in that branch and run python tools/search.py --public from the repository root. Review the diff before deployment. This updates canonical links, social metadata, structured data, robots and sitemap for www. The script does not change DNS or publish. Keep the error page excluded and verify the countdown has ended before indexing.
-3. At the hosting layer configure permanent 301 redirects from migration-map.csv, including old nested paths, to the clean new URLs. The current legacy.js fallback starts on a 404 and cannot supply an HTTP 301. Check HTTPS, missing-page status, mobile rendering, embeds, subscriptions and forms after cutover.
-4. Verify the production property in Google Search Console and Bing Webmaster Tools, submit https://www.shine-ministry.com/sitemap.xml there and inspect representative pages. Other crawlers can discover the sitemap in robots.txt. No engine guarantees indexing or rankings. Run python tools/search.py on beta or with --public on production when adding a page with the same metadata template.
+The launch gate has been retired. The homepage contains an optional replay of the silent trailer with mobile and widescreen sources. Old countdown assets remain available for cached documents. The offline fallback requires one prior online visit on a supporting browser. The service worker keeps only bounded, fingerprinted artwork in Cache Storage. It does not save prayer forms or serve stale pages.
+
+Run `python3 tools/search.py --public` and `python3 tools/phase1_check.py` before publishing. The generator defaults to public indexing on shine-ministry.com. Use `--staging` only for isolated previews. All root HTML pages except 404 need a unique clean canonical, description, Open Graph tags and matching WebPage graph. The search workflow checks pushes and commits generated changes if needed. Commit generated files together with added pages so the first Pages deployment includes them.
+
+## Webmaster accounts
+
+Use the verified domain or the https://shine-ministry.com/ property in [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters/). Submit https://shine-ministry.com/sitemap.xml and inspect /, /readings and /rosary after deployment. The sitemap is also declared in robots.txt. Domain ownership, submission and indexing are separate from this build.
+
+For URL-prefix verification, set the optional Actions repository variables GOOGLE_SITE_VERIFICATION or BING_SITE_VERIFICATION to the public content values of the supplied HTML tags and run Refresh public search metadata. Never use private credentials. Existing verification tags remain when the variables are unset. Domain-level DNS verification is managed separately.
 
 ## Analytics
 
@@ -29,4 +34,4 @@ The GA4 measurement ID is configured in visitor.js. The tag is only loaded after
 
 ## Catholic news
 
-The headlines workflow polls nine publishers twice an hour. Each page visit, news dialog opening and return to the tab requests an uncached copy of the latest published list. The local seen history prevents repeats within the seven-day window.
+The headlines workflow polls nine publishers twice an hour. Each page visit, news dialog opening and return to the tab requests an uncached copy of the latest published list. The local seen history prevents repeats within the 30-day window, then rotates the least recently seen items.
