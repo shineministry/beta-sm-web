@@ -1,0 +1,30 @@
+name: Refresh public search metadata
+on:
+  push:
+    branches: [master]
+    paths: ['*.html', 'CNAME', 'tools/search.py', 'tools/phase1_check.py', '.github/workflows/search.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: shine-search
+jobs:
+  sitemap:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Build and verify public URLs
+        env:
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
+        run: |
+          python3 tools/search.py --public
+          python3 tools/phase1_check.py
+      - name: Commit only when search files have changed
+        run: |
+          git add -- ./*.html sitemap.xml robots.txt humans.txt llms.txt
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh verified public search files'
+          git push origin HEAD:master

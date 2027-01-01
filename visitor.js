@@ -40,6 +40,7 @@ const measurementId='G-218VDZ25WW';
 const stats=one('#allowStats');
 const configured=/^G-[A-Z0-9]{6,16}$/.test(measurementId)&&!!stats;
 let loaded=false,enabled=false;
+function tag(){window.dataLayer.push(arguments)}
 if(configured){
  stats.disabled=false;
  one('#statsNote').textContent='Allow Google to measure page visits using cookies. Google advertising features are off.';
@@ -49,25 +50,36 @@ function analytics(allowed){
  enabled=allowed;
  window['ga-disable-'+measurementId]=!allowed;
  if(!allowed){
+  if(loaded)tag('consent','update',{analytics_storage:'denied'});
   for(const name of ['_ga','_ga_'+measurementId.slice(2)]){
    document.cookie=name+'=; Max-Age=0; Path=/; SameSite=Lax; Secure';
   }
   return;
  }
- if(loaded)return;
+ if(loaded){
+  tag('consent','update',{analytics_storage:'granted'});
+  return;
+ }
  loaded=true;
  window.dataLayer=window.dataLayer||[];
- function tag(){window.dataLayer.push(arguments)}
+
  tag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
  tag('js',new Date());
+ const publicUrl=one('link[rel="canonical"]')?.href||location.origin+'/404';
  tag('config',measurementId,{
-  page_location:one('link[rel="canonical"]')?.href||location.origin+'/404',
+  page_title:document.title,send_page_view:false,
+  page_location:publicUrl,
   page_referrer:'',allow_google_signals:false,allow_ad_personalization_signals:false,
   cookie_domain:'none',cookie_flags:'SameSite=Lax;Secure'
  });
  const script=document.createElement('script');
  script.async=true;
  script.referrerPolicy='no-referrer';
+ tag('event','page_view',{page_location:publicUrl,page_referrer:'',page_title:document.title});
+ // No form, search, intention, prayer or URL parameters in custom events.
+ one('#launch-film video')?.addEventListener('play',()=>{
+  if(enabled)tag('event','launch_trailer_play',{page_location:publicUrl});
+ },{once:true});
  script.src='https://www.googletagmanager.com/gtag/js?id='+measurementId;
  document.head.append(script);
 }
