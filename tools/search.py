@@ -1,5 +1,6 @@
 """Rebuild search files. Default to the live site. Use --staging only for private previews."""
 import json,os,re,sys
+from site_pages import EXCLUDED, redirect_target
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -14,12 +15,20 @@ edits={}
 urls=set()
 for p in base.glob('*.html'):
     s=p.read_text()
-    if p.name=='404.html':
-        assert 'noindex' in s
+    if p.stem in EXCLUDED:
+        if 'name="robots" content="noindex' not in s:
+            raise ValueError(f'Expected noindex in {p.name}')
         continue
-    if '<script type="application/ld+json">' not in s:raise ValueError(f'Missing page schema in {p.name}')
     head,body=s.split('</head>',1)
     head=head.replace(legacy_origin,origin)
+    target=redirect_target(p,head)
+    if target:
+        if f'rel="canonical" href="{origin}{target}"' not in head:
+            raise ValueError(f'Incorrect redirect canonical in {p.name}')
+        edits[p]=head+'</head>'+body
+        continue
+    if '<script type="application/ld+json">' not in head:
+        raise ValueError(f'Missing page schema in {p.name}')
     url=origin+'/'+('' if p.stem=='index' else p.stem)
     assert 'rel="canonical" href="'+url+'"' in head and 'property="og:url" content="'+url+'"' in head,p
     graph=json.loads(re.search('<script type="application/ld\\+json">(.*?)</script>',head)[1])['@graph']

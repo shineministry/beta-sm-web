@@ -2,12 +2,26 @@ name: Refresh public search metadata
 on:
   push:
     branches: [master]
-    paths: ['*.html', 'CNAME', 'tools/search.py', 'tools/phase1_check.py', '.github/workflows/search.yml']
+    paths: ['*.html', 'CNAME', 'tools/site_pages.py', 'tools/search.py', 'tools/phase1_check.py', '.github/workflows/search.yml']
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: shine-search
+concurrency: shine-search-${{ github.ref }}
 jobs:
+  verify:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 tools/search.py --public
+          python3 tools/phase1_check.py
   sitemap:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
